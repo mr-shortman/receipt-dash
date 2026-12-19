@@ -1,6 +1,6 @@
 # 006 Bilder und PDFs per Teilen-Menü an die App schicken
 
-Status: zur Prüfung
+Status: fertig
 Hängt ab von: –
 
 ## Ziel
@@ -36,12 +36,12 @@ ein Bon in der Warteschlange, danach öffnet sich die Bonliste (SPEC.md Abschnit
 
 ## Abnahmekriterien
 
-- [ ] `POST /api/teilen` mit zwei JPEGs aus `vlm/testdaten/` → Status 303, `Location: /bons`, danach zwei neue Bons in der Datenbank
-- [ ] `POST /api/teilen` mit einer Datei mit `type: ""`, aber JPEG-Inhalt, wird angenommen
-- [ ] `POST /api/teilen` ohne Datei → 303 auf `/erfassen`
-- [ ] Alle vorhandenen Tests zu `/api/bons/fotos` unverändert grün
-- [ ] `manifest.webmanifest` ist gültiges JSON und enthält `share_target.action === "/api/teilen"`
-- [ ] `pnpm typecheck` und `pnpm test` grün
+- [x] `POST /api/teilen` mit zwei JPEGs aus `vlm/testdaten/` → Status 303, `Location: /bons`, danach zwei neue Bons in der Datenbank
+- [x] `POST /api/teilen` mit einer Datei mit `type: ""`, aber JPEG-Inhalt, wird angenommen
+- [x] `POST /api/teilen` ohne Datei → 303 auf `/erfassen`
+- [x] Alle vorhandenen Tests zu `/api/bons/fotos` unverändert grün
+- [x] `manifest.webmanifest` ist gültiges JSON und enthält `share_target.action === "/api/teilen"`
+- [x] `pnpm typecheck` und `pnpm test` grün
 
 ## Prüfbefehle
 
@@ -90,4 +90,6 @@ Umgesetzt am 20.12.2026 auf `aufgabe/006` (von `origin/develop`). `pnpm typechec
 
 ## Prüfung
 
-(schreibt der Prüfer)
+### Runde 1 (Claude, 2026-12-19)
+Prüfbefehle: typecheck grün, test 71 bestanden, Manifest gültig (`share_target.action` = `/api/teilen`)
+- Keine Befunde. `dateienAufnehmen` ausgelagert statt kopiert, `/api/bons/fotos` unverändert, Tests zu `/api/bons/fotos` nicht geändert.
