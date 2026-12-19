@@ -137,6 +137,18 @@ describe("positionenCsv", () => {
     expect(z[15]).toBe("H-Milch 1,5 %");
   });
 
+  it("Steuersatz bleibt unverändert: 5,5 ergibt 5,5, 19 ergibt 19", () => {
+    bon("Rewe", "2026-12-05", [
+      { text: "A", preis: 100, satz: 5.5 },
+      { text: "B", preis: 200, satz: 19 },
+    ]);
+    const z = positionenCsv(db, "2026-12-01", "2027-01-01")
+      .split("\r\n")
+      .slice(1, -1)
+      .map((zeile) => zeile.split(";")[10]);
+    expect(z).toEqual(["5,5", "19"]);
+  });
+
   it("beginnt mit BOM, Kopfzeile wie gefordert, Zeilenende \\r\\n", () => {
     bon("Rewe", "2026-12-05", [{ text: "MILCH 1L", preis: 139 }]);
     const csv = positionenCsv(db, "2026-12-01", "2027-01-01");

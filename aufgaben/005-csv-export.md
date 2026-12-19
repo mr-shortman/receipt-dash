@@ -1,6 +1,6 @@
 # 005 CSV-Export von Positionen und Bons
 
-Status: Nacharbeit
+Status: zur Prüfung
 Hängt ab von: 004 (nutzt `centAlsText` aus `shared/geld.ts`)
 
 ## Ziel
@@ -105,9 +105,28 @@ ist durch diesen Bericht ersetzt, wie die Prüfung es angeordnet hatte.
   Standard „bis heute“ heißt damit: Bons vom heutigen Tag fallen ohne `bis` = morgen aus dem Export heraus.
 - `Steuersatz` wird gerundet ausgegeben (`String(Math.round(satz))`), damit nichts wie „7,0“ im CSV steht.
 
+### Nacharbeit 1
+
+Beide Befunde aus Runde 1 behoben.
+
+#### Geänderte Dateien
+
+- `web/ansichten/Einstellungen.tsx`: Das Bis-Feld heißt jetzt „Bis einschließlich“ wie im Zeitraum-Formular. Beide
+  Download-Links senden `bis` = Folgetag von `exportBis`, berechnet wie in `zeitraum.tsx` (`new Date(Date.parse(exportBis) + 86400000).toISOString().slice(0, 10)`);
+  ist das Feld leer, fällt der `bis`-Parameter weg. Der Satz „der Bis-Tag ist nicht inklusive“ ist aus dem Hinweistext gestrichen.
+  Damit sind mit dem Standard „bis heute“ auch die Bons von heute enthalten (Feld 2026-12-19 → Link `bis=2026-12-20`).
+- `server/export.ts`: `Steuersatz` wird nicht mehr gerundet, sondern wie `mengeFeld` ausgegeben:
+  `String(z.satz).replace(".", ",")`. 5,5 ergibt „5,5“, 19 ergibt „19“.
+- `test/export.test.ts`: Neuer Test „Steuersatz bleibt unverändert: 5,5 ergibt 5,5, 19 ergibt 19“.
+
+#### Prüfbefehle
+
+- `pnpm typecheck`: grün.
+- `pnpm test`: 90 bestanden (8 Dateien).
+
 ## Prüfung
 
 ### Runde 1 (Claude, 2026-12-19)
 Prüfbefehle: typecheck grün, test 89 bestanden
-- [ ] `web/ansichten/Einstellungen.tsx` Abschnitt „Export“: Das Bis-Feld geht unverändert als ausschließliches `bis` an die API. Mit dem Standard „bis heute“ fehlen so die Bons von heute, und das widerspricht dem Zeitraum-Formular in `web/zeitraum.tsx:98-110`. Dort heißt das Feld „Bis einschließlich“, und zum Senden wird ein Tag addiert. Erwartet: Das Feld heißt „Bis einschließlich“. Beide Links senden `bis` = Folgetag von `exportBis`, berechnet wie in `zeitraum.tsx:98` (`new Date(Date.parse(bis) + 86400000).toISOString().slice(0, 10)`). Ist `exportBis` leer, fällt `bis` weg. Den Satz „der Bis-Tag ist nicht inklusive“ im Hinweistext streichen. Beispiel: Ist das Feld auf 2026-12-19 gesetzt, zeigt der Link `bis=2026-12-20`.
-- [ ] `server/export.ts` `positionenCsv`, Spalte `Steuersatz`: `String(Math.round(z.satz))` verfälscht Sätze, die keine ganzen Zahlen sind (5,5 wird zu „6“). Bei ganzen Zahlen ist das Runden überflüssig, denn `String(7)` ergibt schon „7“. Erwartet: Ausgabe wie bei `mengeFeld`, also `String(z.satz).replace(".", ",")`. Testfall in `test/export.test.ts`: eine Position mit `satz: 5.5` ergibt `5,5` in Spalte 10, eine mit `satz: 19` ergibt `19`.
+- [x] `web/ansichten/Einstellungen.tsx` Abschnitt „Export": Das Bis-Feld geht unverändert als ausschließliches `bis` an die API. Mit dem Standard „bis heute“ fehlen so die Bons von heute, und das widerspricht dem Zeitraum-Formular in `web/zeitraum.tsx:98-110`. Dort heißt das Feld „Bis einschließlich“, und zum Senden wird ein Tag addiert. Erwartet: Das Feld heißt „Bis einschließlich“. Beide Links senden `bis` = Folgetag von `exportBis`, berechnet wie in `zeitraum.tsx:98` (`new Date(Date.parse(bis) + 86400000).toISOString().slice(0, 10)`). Ist `exportBis` leer, fällt `bis` weg. Den Satz „der Bis-Tag ist nicht inklusive“ im Hinweistext streichen. Beispiel: Ist das Feld auf 2026-12-19 gesetzt, zeigt der Link `bis=2026-12-20`. — Behoben: Feld umbenannt, Links senden den Folgetag, leerendes Feld lässt `bis` weg, Hinweistext-Satz gestrichen.
+- [x] `server/export.ts` `positionenCsv`, Spalte `Steuersatz`: `String(Math.round(z.satz))` verfälscht Sätze, die keine ganzen Zahlen sind (5,5 wird zu „6“). Bei ganzen Zahlen ist das Runden überflüssig, denn `String(7)` ergibt schon „7“. Erwartet: Ausgabe wie bei `mengeFeld`, also `String(z.satz).replace(".", ",")`. Testfall in `test/export.test.ts`: eine Position mit `satz: 5.5` ergibt `5,5` in Spalte 10, eine mit `satz: 19` ergibt `19`. — Behoben: Runden entfernt, Ausgabe wie `mengeFeld`; neuer Testfall 5,5 → „5,5“ und 19 → „19“.

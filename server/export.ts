@@ -75,7 +75,7 @@ export function positionenCsv(db: Datenbank, von = "0000-01-01", bis = "9999-12-
         csvFeld(z.art),
         csvFeld(betragFeld(z.preis)),
         csvFeld(z.kennzeichen),
-        csvFeld(z.satz == null ? null : String(Math.round(z.satz))),
+        csvFeld(z.satz == null ? null : String(z.satz).replace(".", ",")),
         csvFeld(mengeFeld(z.menge)),
         csvFeld(z.einheit),
         csvFeld(z.kategorie),

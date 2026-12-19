@@ -43,6 +43,7 @@ export function Einstellungen({ status }: { status: Status | null }) {
 
   if (!d) return <Laden fehler={fehler} />;
   const w = status?.warteschlange;
+  const bisParameter = exportBis ? `&bis=${new Date(Date.parse(exportBis) + 86400000).toISOString().slice(0, 10)}` : "";
 
   return (
     <div className="stapel">
@@ -225,8 +226,7 @@ export function Einstellungen({ status }: { status: Status | null }) {
       <section className="karte stapel">
         <h2>Export</h2>
         <p className="klein leise" style={{ margin: 0 }}>
-          Positionen und Bons eines Zeitraums als CSV für Excel und LibreOffice. Enthalten sind nur fertige oder prüfungsreife Bons mit Datum;
-          der Bis-Tag ist nicht inklusive.
+          Positionen und Bons eines Zeitraums als CSV für Excel und LibreOffice. Enthalten sind nur fertige oder prüfungsreife Bons mit Datum.
         </p>
         <div className="zeile">
           <label className="feld">
@@ -234,13 +234,13 @@ export function Einstellungen({ status }: { status: Status | null }) {
             <input type="date" value={exportVon} onChange={(e) => setExportVon(e.target.value)} />
           </label>
           <label className="feld">
-            <span>Bis</span>
+            <span>Bis einschließlich</span>
             <input type="date" value={exportBis} onChange={(e) => setExportBis(e.target.value)} />
           </label>
-          <a className="knopf" href={`/api/export/positionen.csv?von=${exportVon}&bis=${exportBis}`} download>
+          <a className="knopf" href={`/api/export/positionen.csv?von=${exportVon}${bisParameter}`} download>
             Positionen als CSV
           </a>
-          <a className="knopf" href={`/api/export/bons.csv?von=${exportVon}&bis=${exportBis}`} download>
+          <a className="knopf" href={`/api/export/bons.csv?von=${exportVon}${bisParameter}`} download>
             Bons als CSV
           </a>
         </div>
