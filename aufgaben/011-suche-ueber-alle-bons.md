@@ -1,6 +1,6 @@
 # 011 Suche über alle Bons
 
-Status: zur Prüfung
+Status: Nacharbeit
 Hängt ab von: –
 
 ## Ziel
@@ -92,4 +92,8 @@ Anmerkungen für die Prüfung:
 
 ## Prüfung
 
-(schreibt der Prüfer)
+### Runde 1 (Claude, 2026-12-19)
+Prüfbefehle: typecheck grün, test 107 bestanden
+- [ ] `test/api.test.ts` Test „Ignoriert eine Suche mit weniger als zwei Zeichen“: prüft nichts. Der einzige Bon enthält „KÄSE“, `q=k` würde ihn auch ohne Mindestlänge finden. Gegenprobe: mit `qtext.length >= 1` in `server/api.ts` bleibt der Test grün. Erwartet: einen zweiten Bon anlegen, der kein „k“ in Positionstext, Kette oder Filiale hat (z. B. `fertigerBon([{ text: "MILCH", preis: "1,09", mwst: "A", art: "artikel" }], { markt: "ALDI SÜD", datum: "04.12.26" })`; vorher prüfen, dass Kette und Filiale dieses Bons kein „k“ enthalten), dann `expect(ohne.bons).toHaveLength(2)` und die Listen gleich. Gegenprobe mit `>= 1` muss rot werden.
+- [ ] `server/api.ts` `GET /bons`, Maskierung des Suchbegriffs: Der Backslash selbst wird nicht maskiert, obwohl er das `ESCAPE`-Zeichen ist. „a\b“ findet „a\b“ nicht, „50\%“ sucht nach „50%“. Erwartet: `.replace(/[\\%_]/g, "\\$&")` (Backslash mit maskieren). Testfall: Bon mit Position „A\B“, `?q=a%5Cb` findet ihn.
+
