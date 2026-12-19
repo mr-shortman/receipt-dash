@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { monatsgrenzen } from "../shared/geld.ts";
 import { buchungen, inflation, maerkte, monat, produkt, zusammenfassung, type Filter } from "./auswertung.ts";
 import { bonAusschnitt, vorschau, zeilenausschnitt } from "./bilder.ts";
+import { bonsCsv, positionenCsv } from "./export.ts";
 import type { Bons, FotoZeile } from "./bons.ts";
 import { jetzt, type Datenbank } from "./db.ts";
 import type { FotoRoh } from "./erkennung/ablauf.ts";
@@ -634,6 +635,32 @@ export function api({ db, bons, warteschlange, ordner, goldsetOrdner }: Dienste)
     return c.json(p);
   });
   app.get("/kategorien", (c) => c.json(db.alle("SELECT id, name FROM kategorie ORDER BY reihenfolge, name")));
+
+  // ---------- CSV-Export (SPEC.md Abschnitt 16, A2) ----------
+  /** Exportzeitraum aus ?von=JJJJ-MM-TT&bis=JJJJ-MM-TT; `bis` ist ausschließlich. Fehlt ein Feld, gilt keine Grenze. */
+  function exportZeit(q: Record<string, string | undefined>): { von: string; bis: string } {
+    const feld = (wert: string | undefined, alles: string) => {
+      if (wert == null || wert === "") return alles;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(wert)) throw new Fehler(400, "Datum erwartet JJJJ-MM-TT");
+      return wert;
+    };
+    return { von: feld(q.von, "0000-01-01"), bis: feld(q.bis, "9999-12-31") };
+  }
+  const csvAntwort = (inhalt: string, von: string, bis: string, name: string) =>
+    new Response(inhalt, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="receipt-dash-${name}-${von}-${bis}.csv"`,
+      },
+    });
+  app.get("/export/positionen.csv", (c) => {
+    const zeit = exportZeit(c.req.query());
+    return csvAntwort(positionenCsv(db, zeit.von, zeit.bis), zeit.von, zeit.bis, "positionen");
+  });
+  app.get("/export/bons.csv", (c) => {
+    const zeit = exportZeit(c.req.query());
+    return csvAntwort(bonsCsv(db, zeit.von, zeit.bis), zeit.von, zeit.bis, "bons");
+  });
 
   return app;
 }
