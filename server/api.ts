@@ -182,6 +182,20 @@ export function api({ db, bons, warteschlange, ordner, goldsetOrdner }: Dienste)
     if (f.ohneMarktart?.length) bedingungen.push(`COALESCE(m.marktart, '') NOT IN (${f.ohneMarktart.map(() => "?").join(",")})`), werte.push(...f.ohneMarktart);
     if (idFilter) bedingungen.push(`b.id IN (${idFilter.length ? idFilter.join(",") : "0"})`);
     if (q.pfand === "1") bedingungen.push("EXISTS (SELECT 1 FROM position p WHERE p.bon_id = b.id AND p.art IN ('pfand', 'pfandrueckgabe'))");
+    // Suche über alle Zeiten (SPEC.md Abschnitt 16, B5): Positionstext, zugeordneter Artikel, Marke, Kette und Filiale.
+    // `klein` schreibt deutsch Kleinbuchstaben, LIKE ignoriert das nur bei ASCII; `%` und `_` im Suchbegriff werden maskiert.
+    const qtext = (q.q ?? "").trim();
+    const muster = qtext.length >= 2 ? `%${qtext.toLocaleLowerCase("de-DE").replace(/[%_]/g, "\\$&")}%` : null;
+    let trefferSpalte = "";
+    let trefferWerte: string[] = [];
+    if (muster) {
+      const zeilentreffer = `(klein(p.text) LIKE ? ESCAPE '\\' OR klein(p.rohtext) LIKE ? ESCAPE '\\' OR klein(a.name) LIKE ? ESCAPE '\\' OR klein(a.marke) LIKE ? ESCAPE '\\')`;
+      bedingungen.push(`(klein(m.kette) LIKE ? ESCAPE '\\' OR klein(m.filiale) LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM position p LEFT JOIN zuordnung z ON z.id = p.zuordnung_id LEFT JOIN artikel a ON a.id = z.artikel_id WHERE p.bon_id = b.id AND ${zeilentreffer}))`);
+      werte.push(muster, muster, muster, muster, muster, muster);
+      // Treffer: der Text der ersten passenden Position; null, wenn nur Kette oder Filiale passten
+      trefferSpalte = `, (SELECT p.text FROM position p LEFT JOIN zuordnung z ON z.id = p.zuordnung_id LEFT JOIN artikel a ON a.id = z.artikel_id WHERE p.bon_id = b.id AND ${zeilentreffer} ORDER BY p.reihenfolge LIMIT 1) AS treffer`;
+      trefferWerte = [muster, muster, muster, muster];
+    }
     const liste = db.alle<Record<string, unknown> & { id: number }>(
       `SELECT b.id, b.datum, b.uhrzeit, b.summe, b.status, b.fortschritt, b.pruef_text, b.abweichung_ok, b.quelle, b.angelegt, b.fehler,
          m.kette, m.filiale, m.marktart, m.bestaetigt AS markt_bestaetigt,
@@ -189,11 +203,13 @@ export function api({ db, bons, warteschlange, ordner, goldsetOrdner }: Dienste)
          (SELECT MIN(f.id) FROM bon_foto f WHERE f.bon_id = b.id) AS foto_id,
          (SELECT COUNT(*) FROM position p WHERE p.bon_id = b.id) AS positionen,
          (SELECT COUNT(*) FROM position p LEFT JOIN zuordnung z ON z.id = p.zuordnung_id
-            WHERE p.bon_id = b.id AND p.art = 'artikel' AND (z.id IS NULL OR (z.bestaetigt = 0 AND z.ohne_pruefung = 0))) AS unbestaetigt
+            WHERE p.bon_id = b.id AND p.art = 'artikel' AND (z.id IS NULL OR (z.bestaetigt = 0 AND z.ohne_pruefung = 0))) AS unbestaetigt${trefferSpalte}
        FROM bon b LEFT JOIN markt m ON m.id = b.markt_id
        ${bedingungen.length ? `WHERE ${bedingungen.join(" AND ")}` : ""}
        ORDER BY CASE WHEN b.status IN ('aufnahme', 'warteschlange', 'wird_gelesen') THEN 0 ELSE 1 END, COALESCE(b.datum, substr(b.angelegt, 1, 10)) DESC, b.uhrzeit DESC, b.id DESC
        LIMIT 500`,
+      // Die Treffer-Spalte steht in der SELECT-Liste, ihre Werte kommen vor den WHERE-Bedingungen
+      ...trefferWerte,
       ...werte,
     );
     return c.json({ bons: liste.map((b) => ({ ...b, anteil: anteil.get(b.id) ?? null })), filter: positionsfilter ? f : null });

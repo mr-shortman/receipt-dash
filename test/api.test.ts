@@ -74,11 +74,11 @@ function positionId(bonId: number, reihenfolge: number): number {
 }
 
 /** Fertigen Bon ohne Modell anlegen, wie im Test „Bons speichern": RohBon umrechnen, prüfen und speichern. */
-function fertigerBon(positionen: RohPosition[], optionen: { datum?: string } = {}): number {
+function fertigerBon(positionen: RohPosition[], optionen: { datum?: string; markt?: string } = {}): number {
   const cent = positionen.reduce((a, p) => a + (betragZuCent(p.preis) ?? 0), 0);
   const summe = `${(cent / 100).toFixed(2).replace(".", ",")}`;
   const roh: RohBon = {
-    markt: "REWE Markt GmbH",
+    markt: optionen.markt ?? "REWE Markt GmbH",
     adresse: "Hauptstr. 1, 12345 Musterstadt",
     datum: optionen.datum ?? "03.12.26",
     uhrzeit: "10:15",
@@ -271,5 +271,58 @@ describe("HTTP-API", () => {
   it("Falsche Kennung gibt 400, fehlender Bon gibt 404", async () => {
     expect((await app.request("/api/bons/abc")).status).toBe(400);
     expect((await app.request("/api/bons/9999")).status).toBe(404);
+  });
+});
+
+describe("Bonsuche", () => {
+  async function suche(qs: string): Promise<Array<{ id: number; treffer: string | null }>> {
+    const r = await app.request(`/api/bons?${qs}`);
+    expect(r.status).toBe(200);
+    return ((await r.json()) as { bons: Array<{ id: number; treffer: string | null }> }).bons;
+  }
+
+  it("Findet den Positionstext unabhängig von Groß-/Kleinschreibung und Umlauten", async () => {
+    const bonId = fertigerBon([{ text: "KÄSE GOUDA", preis: "3,49", mwst: "A", art: "artikel" }]);
+    const liste = await suche("q=k%C3%A4se");
+    expect(liste.map((b) => b.id)).toEqual([bonId]);
+    expect(liste[0]!.treffer).toBe("KÄSE GOUDA");
+  });
+
+  it("Findet die Kette, ohne Positions-Treffer", async () => {
+    const bonId = fertigerBon([{ text: "BOHRMASCHINE 500 W", preis: "49,99", mwst: "A", art: "artikel" }], { markt: "DEHNER GARTEN- UND BAUMARKT" });
+    const liste = await suche("q=dehner");
+    expect(liste.map((b) => b.id)).toEqual([bonId]);
+    expect(liste[0]!.treffer).toBeNull();
+  });
+
+  it("Findet den zugeordneten Artikel auch bei abweichendem Bontext", async () => {
+    const kategorieId = db.wert<number>("SELECT id FROM kategorie WHERE name = ?", "Käse")!;
+    const bonId = fertigerBon([{ text: "GOUDA JG", preis: "3,49", mwst: "A", art: "artikel" }]);
+    const z = await post(`/api/positionen/${positionId(bonId, 0)}/zuordnen`, { neu: { name: "Gouda jung", kategorieId } });
+    expect(z.status).toBe(200);
+    const liste = await suche("q=gouda+jung");
+    expect(liste.map((b) => b.id)).toEqual([bonId]);
+    expect(liste[0]!.treffer).toBe("GOUDA JG");
+  });
+
+  it("Maskiert % und _: „50%“ findet „Rabatt 50%“, aber nicht „500G“", async () => {
+    const rabatt = fertigerBon([{ text: "RABATT 50%", preis: "1,50", mwst: "A", art: "artikel" }]);
+    fertigerBon([{ text: "500G", preis: "2,19", mwst: "A", art: "artikel" }], { datum: "04.12.26" });
+    const liste = await suche("q=50%25");
+    expect(liste.map((b) => b.id)).toEqual([rabatt]);
+  });
+
+  it("Ignoriert eine Suche mit weniger als zwei Zeichen", async () => {
+    fertigerBon([{ text: "KÄSE GOUDA", preis: "3,49", mwst: "A", art: "artikel" }]);
+    const ohne = (await (await app.request("/api/bons")).json()) as { bons: Array<{ id: number }> };
+    const mit = (await (await app.request("/api/bons?q=k")).json()) as { bons: Array<{ id: number }> };
+    expect(mit.bons.map((b) => b.id)).toEqual(ohne.bons.map((b) => b.id));
+  });
+
+  it("Sucht mit Monat nur in diesem Monat", async () => {
+    const dez = fertigerBon([{ text: "KÄSE GOUDA", preis: "3,49", mwst: "A", art: "artikel" }]);
+    fertigerBon([{ text: "KÄSE GOUDA", preis: "3,49", mwst: "A", art: "artikel" }], { datum: "15.11.26" });
+    const liste = await suche("q=k%C3%A4se&monat=2026-12");
+    expect(liste.map((b) => b.id)).toEqual([dez]);
   });
 });

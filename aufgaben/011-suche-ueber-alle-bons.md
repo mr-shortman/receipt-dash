@@ -1,6 +1,6 @@
 # 011 Suche über alle Bons
 
-Status: offen
+Status: zur Prüfung
 Hängt ab von: –
 
 ## Ziel
@@ -54,7 +54,41 @@ pnpm test
 
 ## Bericht
 
-(schreibt der Umsetzer)
+`GET /api/bons` wertet den Parameter `q` aus: Trimmt, unter zwei Zeichen ignoriert. Der Suchbegriff wird mit `de-DE`
+kleingeschrieben, `%` und `_` mit `\` maskiert und als `%…%` mit `ESCAPE '\'` verglichen. Gefunden wird über
+`klein(m.kette)`, `klein(m.filiale)` oder eine EXISTS-Teilsuche über die Positionen des Bons (`p.text`, `p.rohtext`
+und über `zuordnung` → `artikel`: `a.name`, `a.marke`). Je Bon liefert die Spalte `treffer` den Text der ersten
+passenden Position (`ORDER BY p.reihenfolge LIMIT 1`), `null` wenn nur Kette oder Filiale passten. Die Spalte und ihre
+Werte gibt es nur bei aktiver Suche; ihre Platzhalter stehen in der SELECT-Liste, deshalb werden ihre Werte vor den
+WHERE-Werten gebunden. Die Suche kombiniert sich mit den vorhandenen Filtern (Monat, Kette, Status, …), da sie nur
+eine weitere Bedingung in `bedingungen`/`werte` ist. Ohne `von`/`bis`/`monat` gilt `alleZeit`, suchbar ist also über
+alle Zeiträume.
+
+`server/db.ts` registriert im Konstruktor die Funktion `klein` (`deterministic`, `null` bleibt `null`, sonst
+`toLocaleLowerCase("de-DE")`). Damit vergleicht SQLite auch Umlaute groß-/kleinschreibungunabhängig.
+
+`web/ansichten/Bons.tsx`: Suchfeld (`type="search"`, Platzhalter „Artikel, Marke oder Markt suchen“) über der Liste.
+Das Feld führt eigenen Text, schreibt `q` 300 ms nach der letzten Eingabe in die Adresse (`ersetzen`, also
+`replaceState`, kein neuer Verlaufseintrag) und folgt der Adresse, wenn sie von anderer Seite ändert (zum Beispiel
+„Alle Bons“ leert das Feld). `FILTERNAMEN.q = "Suche"`, damit das Filterband den Begriff zeigt. In jeder Zeile mit
+`treffer` steht der Text klein unter Markt und Datum.
+
+`test/api.test.ts`: `fertigerBon` nimmt jetzt optional `markt` an (für den Dehner-Fall). Sechs neue Fälle decken alle
+Abnahmekriterien ab: „KÄSE GOUDA“ bei `?q=käse` mit Treffer, Kette „Dehner“ mit `treffer: null`, Suche über den
+Artikelnamen („Gouda jung“ bei Bontext „GOUDA JG“), Maskierung (`?q=50%` findet „RABATT 50%“, nicht „500G“),
+eine Ein-Zeichen-Suche wird ignoriert, `monat=2026-12` sucht nur im Dezember. Zusätzlich prüfst ich abseits der Tests,
+dass `q` kombiniert mit `kette`, `status` und `monat` die Bindungsreihenfolge nicht durcheinanderbringt.
+
+`pnpm typecheck` und `pnpm test` sind grün (107 Tests).
+
+Anmerkungen für die Prüfung:
+- Maskiert sind wie in der Aufgabe beschrieben nur `%` und `_`. Ein BACKSLASH im Suchbegriff wird nicht maskiert;
+  SQLite frisst ihn dann als Escape-Zeichen auf (Suche nach „a\b“ findet „a\b“ nicht). Ein Fachbegriff mit
+  BACKSLASH kommt in Kassenbons praktisch nicht vor.
+- Die `treffer`-Spalte fehlt in der Antwort, wenn keine Suche aktiv ist; das Feld ist deshalb optional.
+- Die Suche findet auch Positionen, die kein Artikel sind (Rabatt-, Pfandzeilen): die EXISTS-Bedingung filtert nicht
+  nach `art`.
+- `GET /api/suche` (Artikelsuche für Zuordnungen) ist unverändert.
 
 ## Prüfung
 

@@ -1,4 +1,5 @@
 // Liste aller Bons. Mit Filter aus einer angeklickten Zahl: zeigt, welche Bons sie ergeben und mit welchem Anteil.
+import { useEffect, useRef, useState } from "react";
 import { datumDe, euro } from "../../shared/geld.ts";
 import type { Status } from "../App.tsx";
 import { Icon, Laden, Link, StatusAbzeichen, useDaten, useParameter } from "../lib.tsx";
@@ -20,11 +21,13 @@ interface BonZeile {
   positionen: number;
   unbestaetigt: number;
   anteil: number | null;
+  treffer?: string | null;
   angelegt: string;
   fehler: string | null;
 }
 
 const FILTERNAMEN: Record<string, string> = {
+  q: "Suche",
   kette: "Markt",
   marktart: "Marktart",
   ohne: "ohne",
@@ -41,6 +44,22 @@ const FILTERNAMEN: Record<string, string> = {
 
 export function Bons({ status }: { status: Status | null }) {
   const [suche, setzen] = useParameter();
+  const [suchtext, setText] = useState(suche.get("q") ?? "");
+  const geschrieben = useRef(suche.get("q"));
+  // Der Suchbegriff erreicht die Adresse 300 ms nach der letzten Eingabe, ohne neuen Verlaufseintrag
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const wert = suchtext.trim();
+      geschrieben.current = wert;
+      setzen({ q: wert });
+    }, 300);
+    return () => clearTimeout(t);
+  }, [suchtext, setzen]);
+  // Ändert sich die Adresse von anderer Seite (zum Beispiel „Alle Bons“), folgt das Feld
+  useEffect(() => {
+    const q = suche.get("q") ?? "";
+    if (q !== (geschrieben.current ?? "")) setText(q);
+  });
   const abfrage = suche.toString();
   const aktiv = !!status?.warteschlange.aktiv || (status?.warteschlange.wartend ?? 0) > 0;
   const { daten, fehler } = useDaten<{ bons: BonZeile[] }>(`/bons${abfrage ? `?${abfrage}` : ""}`, { intervall: aktiv ? 3000 : 20000 });
@@ -91,6 +110,13 @@ export function Bons({ status }: { status: Status | null }) {
           </button>
         </div>
       )}
+      <input
+        type="search"
+        value={suchtext}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Artikel, Marke oder Markt suchen"
+        aria-label="Bons durchsuchen"
+      />
       {!daten ? (
         <Laden fehler={fehler} />
       ) : !daten.bons.length ? (
@@ -117,6 +143,11 @@ export function Bons({ status }: { status: Status | null }) {
                       {b.fotos > 1 ? ` · ${b.fotos} Fotos` : ""}
                       {b.unbestaetigt > 0 && b.status === "fertig" ? ` · ${b.unbestaetigt} ${b.unbestaetigt === 1 ? "Zeile" : "Zeilen"} unbestätigt` : ""}
                     </span>
+                    {b.treffer && (
+                      <span className="klein leise" style={{ display: "block" }}>
+                        {b.treffer}
+                      </span>
+                    )}
                     <span className="zeile" style={{ marginTop: 6 }}>
                       <StatusAbzeichen status={b.status} abweichungOk={!!b.abweichung_ok} />
                       {b.fortschritt && <span className="klein leise">{b.fortschritt}</span>}

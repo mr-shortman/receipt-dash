@@ -194,6 +194,8 @@ export class Datenbank {
     if (datei !== ":memory:") mkdirSync(dirname(datei), { recursive: true });
     this.db = new DatabaseSync(datei);
     this.db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+    // SQLite-LIKE ignoriert Groß-/Kleinschreibung nur bei ASCII; für die Suche wird deutsch Kleinbuchstaben geschrieben
+    this.db.function("klein", { deterministic: true }, (x) => (x == null ? null : String(x).toLocaleLowerCase("de-DE")));
     this.db.exec(SCHEMA);
     if (!this.eine("SELECT 1 FROM kategorie LIMIT 1")) {
       STANDARD_KATEGORIEN.forEach((name, i) => this.ausfuehren("INSERT INTO kategorie (name, reihenfolge) VALUES (?, ?)", name, i));
