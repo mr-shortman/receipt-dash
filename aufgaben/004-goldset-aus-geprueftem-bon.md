@@ -1,6 +1,6 @@
 # 004 Goldset aus einem geprüften Bon erzeugen
 
-Status: zur Prüfung
+Status: fertig
 Hängt ab von: –
 
 ## Ziel
@@ -100,4 +100,6 @@ pnpm test
 
 ## Prüfung
 
-(schreibt der Prüfer)
+### Runde 1 (Claude, 2026-12-19)
+Prüfbefehle: typecheck grün, test 74 bestanden (7 Dateien)
+- Keine Befunde. Alle Abnahmekriterien durch Tests in `test/goldset.test.ts` belegt; Dateinamen passen zur Bildsuche in `eval/eval.ts` (`faelle`).
