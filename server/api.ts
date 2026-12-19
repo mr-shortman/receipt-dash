@@ -11,6 +11,7 @@ import { MARKTARTEN } from "./maerkte.ts";
 import type { Ordnerueberwachung } from "./ordner.ts";
 import type { Warteschlange } from "./warteschlange.ts";
 import { kandidatenSuchen, offeneZuordnen, vergleichsproduktFinden, verwaisteArtikelLoeschen, zeilenSchluessel } from "./zuordnung.ts";
+import { istPdf, pdfSeiten } from "./pdf.ts";
 
 export interface Dienste {
   db: Datenbank;
@@ -93,10 +94,21 @@ export function api({ db, bons, warteschlange, ordner }: Dienste) {
     let bonId = zahlOder(form.get("bonId")?.toString());
     const offen = form.get("offen") === "1";
     const einBon = form.get("einBon") === "1";
-    const ergebnisse = [];
-    for (const [i, d] of dateien.entries()) {
+    // Ein PDF (Scan) bringt je Seite ein Bild mit; jede Seite zählt wie eine eigene Datei
+    const bilder: Array<{ daten: Buffer; name: string }> = [];
+    for (const d of dateien) {
       const daten = Buffer.from(await d.arrayBuffer());
-      const r = await bons.fotoAufnehmen(daten, { bonId, quelle: "upload", dateiname: d.name, offen: offen || (einBon && i < dateien.length - 1) });
+      if (!istPdf(daten)) {
+        bilder.push({ daten, name: d.name });
+        continue;
+      }
+      const seiten = await pdfSeiten(daten);
+      if (!seiten.length) throw new Fehler(400, `${d.name}: PDF ohne gescanntes Bild. Digitale Bons (eBons) liest receipt-dash noch nicht.`);
+      seiten.forEach((s, i) => bilder.push({ daten: s, name: seiten.length > 1 ? `${d.name} (Seite ${i + 1})` : d.name }));
+    }
+    const ergebnisse = [];
+    for (const [i, b] of bilder.entries()) {
+      const r = await bons.fotoAufnehmen(b.daten, { bonId, quelle: "upload", dateiname: b.name, offen: offen || (einBon && i < bilder.length - 1) });
       ergebnisse.push(r);
       if (einBon) bonId = r.bonId;
     }

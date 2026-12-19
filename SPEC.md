@@ -13,8 +13,9 @@ Stand: 19.12.2026 · Status: App umgesetzt (M2 bis M5, PWA aus M6), getestet mit
 | Preisindex über die Zeit | Verkettet über gleitende 3-Monats-Fenster. Je Kategorie ab 3 Vergleichsprodukten, gesamt ab 15 (einstellbar) |
 | Einzelkauf „nur Kategorie“ | Zeilen aus Baumarkt oder „Sonstiges“ und Kategorie Baumarkt & Garten bekommen kein Vergleichsprodukt. Ab dem Schwellwert bleiben sie ohne Prüfung |
 
-Offen: Goldset mit 30 Bons,
-Einrichtung und Messung auf der GTX 1060, Zielserver (Abschnitt 13). Was die Umsetzung gegenüber dem Entwurf geändert hat, steht in Abschnitt 13.
+Gescannte Bons (PDF) und robustere Erkennung: Abschnitt 15 (84 % der 19 Bons ohne Prüfung, Beträge 98,6 %).
+Offen: Goldset mit 30 Bons, Messung auf der echten GTX 1060 (`./setup.sh --eval` auf dem Server). Betrieb in Docker mit
+Simulation des Zielservers: Abschnitt 14. Was die Umsetzung gegenüber dem Entwurf geändert hat, steht in Abschnitt 13.
 
 ## 1. Ziel
 
@@ -29,7 +30,7 @@ Markt bei welchem Produkt günstiger ist.
 5. **Alles bleibt lokal.** Kein Bild und keine Zeile verlässt den Server.
 6. Ein Bon braucht im Normalfall **keine Handarbeit**. Geprüft wird nur, was unsicher ist, und jede Bestätigung gilt dauerhaft.
 
-**Nicht enthalten (v1):** digitale Bons (Rewe eBon, Lidl Plus und andere PDFs), Einkäufe ohne Bon, handgeschriebene Einkaufszettel,
+**Nicht enthalten (v1):** digitale Bons (Rewe eBon, Lidl Plus und andere PDFs mit Text statt Scan), Einkäufe ohne Bon, handgeschriebene Einkaufszettel,
 Online-Shops und Rechnungen, Konten oder Logins, Budgets und Warnungen, smarte Einkaufsliste, CSV- oder PDF-Export, Anbindung an Banking,
 Cloud-Modelle.
 
@@ -45,7 +46,7 @@ Cloud-Modelle.
 | Weg | Ablauf |
 |---|---|
 | Upload im Dashboard | Großer Button „Bon fotografieren“ öffnet direkt die Kamera. Mehrere Bons nacheinander gehen ohne Zurückspringen. Nach jedem Foto: „Nächster Bon“ oder „Weiteres Foto zu diesem Bon“. Aus der Galerie geht es auch, mehrere auf einmal |
-| Ordner überwachen | Ein Ordner auf dem Server (z. B. per Syncthing oder Nextcloud befüllt). Neue Bilder (JPEG, PNG, HEIC) werden automatisch übernommen und danach in `verarbeitet/` verschoben. PDFs bleiben liegen und erscheinen als Hinweis |
+| Ordner überwachen | Ein Ordner auf dem Server (z. B. per Syncthing oder Nextcloud befüllt, oder direkt vom Scanner). Neue Bilder (JPEG, PNG, HEIC) und gescannte PDFs werden automatisch übernommen und danach in `verarbeitet/` verschoben. Jede PDF-Seite wird ein Bon. PDFs ohne Scan-Bild (eBons) bleiben liegen und erscheinen als Hinweis |
 
 - Der Browser verkleinert Fotos vor dem Hochladen auf höchstens 2048 px an der langen Kante, dreht sie nach EXIF und entfernt die Metadaten.
   Der Server macht dasselbe für Bilder aus dem Ordner.
@@ -72,7 +73,8 @@ Das Modell schreibt nur ab. Alles, was Rechnen oder Regeln braucht, macht der Co
 | 2 Umrechnen | Code | Beträge in Cent, Datum, Gewichtszeilen („1,152 kg x 1,49 EUR/kg“) in Menge und Grundpreis, Packungsgröße aus dem Text („500G“, „1,5L“) |
 | 3 Regeln | Code | Pfand, Pfandrückgabe und Rabatte an festen Mustern erkennen (die Art vom Modell ist nur ein Vorschlag). Ein Rabatt direkt unter einem Artikel mindert dessen Preis |
 | 4 Prüfen | Code | Summe der Positionen gleich SUMME? Je Steuerkennzeichen: Summe der Positionen gleich Brutto in der MwSt-Tabelle? Datum plausibel? Markt bekannt? „Posten: n“ gleich gezählte Stück (nur Hinweis) |
-| 5 Zweiter Versuch | Qwen3-VL-2B | Nur wenn Schritt 4 scheitert: Bild in überlappende Abschnitte teilen, jeden einzeln abschreiben, zusammenführen, erneut prüfen |
+| 5 Weitere Lesungen | Qwen3-VL-2B | Nur wenn Schritt 4 scheitert: bis zu drei weitere Lesungen mit anderen Abschnitten (Abschnitt 15), jeweils zusammenführen und prüfen |
+| 5b Abgleich | Code | Stimmt keine Lesung allein: Zeilen aus den anderen Lesungen einsetzen, wenn genau eine kleinste Änderung Summe und MwSt-Gruppen trifft |
 | 6 Zuordnen | Code + Modell | Jede Zeile einem Produkt zuordnen (Abschnitt 5) |
 
 - **Im Test (Abschnitt 9) hat die Summenprüfung den wichtigsten Fehler sofort gefunden:** Verlangt das Schema JSON-Zahlen, schneidet das
@@ -204,7 +206,8 @@ höchstens 1280 Bildtokens. VRAM ohne den Desktop-Anteil:
 - CUDA 13 baut nicht mehr für Pascal. Auf dem Zielgerät llama.cpp mit CUDA 12.x und `-DCMAKE_CUDA_ARCHITECTURES=61` bauen, oder mit dem
   Vulkan-Backend. Treiberzweig vor der Einrichtung prüfen: Pascal wird von neuen Treiberzweigen nicht mehr unterstützt.
 - Pascal hat keine Tensor-Kerne. Die Zeiten oben werden dort deutlich länger, für die Hintergrundverarbeitung ist das egal.
-- Das Profil q8-cpuproj rechnet den Bild-Encoder auf der CPU. Ist die CPU des Servers sehr schwach, auf q4-gpu wechseln.
+- Das Profil q8-cpuproj rechnet den Bild-Encoder auf der CPU. In der Simulation des Zielservers (Abschnitt 14) kostete das rund 100 s je
+  Bon, q4-gpu las die echten Bons aber deutlich schlechter. Standard auf 3-GB-Karten ist deshalb q8-cpuproj.
 - Auf dem Zielgerät den Speicher erneut messen. Eine 1060 3 GB meldet etwas unter 3072 MiB, Treiber und CUDA-Kontext brauchen auch dort Platz.
   Ziel: Spitze unter 2600 MiB.
 
@@ -217,7 +220,8 @@ höchstens 1280 Bildtokens. VRAM ohne den Desktop-Anteil:
 | Datenbank | SQLite, eine Datei | Haushaltsgröße, leicht zu sichern |
 | Bilder | Dateien unter `daten/bons/JJJJ/MM/`, Vorverarbeitung mit sharp | |
 | Oberfläche | Vite + React, Diagramme mit einer kleinen Bibliothek (z. B. Recharts) | |
-| Modell | `llama-server` als eigener Dienst (systemd), die App spricht nur die OpenAI-API | Modell austauschbar |
+| Modell | `llama-server` als eigener Container, die App spricht nur die OpenAI-API | Modell austauschbar |
+| Betrieb | Docker Compose, eingerichtet von `setup.sh` (Abschnitt 14). systemd-Dienste unter `deploy/` als Alternative | ein Befehl |
 
 **Datenmodell (Kern)**
 
@@ -240,6 +244,7 @@ höchstens 1280 Bildtokens. VRAM ohne den Desktop-Anteil:
 
 ## 11. Qualität
 
+- **Stand Goldset (19.12.2026):** 19 Bons, davon 16 Scans unter `example-receipts/` (Abschnitt 15).
 - **Goldset:** 30 echte, von Hand geprüfte Bons aus den genutzten Märkten, darunter lange Bons (als ein Foto und als mehrere), zerknitterte,
   verblasste, mit Gewichtsartikeln, Pfandrückgabe und Coupons, dazu Bäcker, Tankstelle und Baumarkt. Liegt mit Soll-JSON unter `vlm/testdaten/`.
 - Ein Skript misst bei jeder Änderung an Modell, Prompt oder Schema: Anteil Bons mit stimmender Summe, Anteil richtiger Positionen (Betrag und Art),
@@ -258,7 +263,7 @@ höchstens 1280 Bildtokens. VRAM ohne den Desktop-Anteil:
 | M3 ✓ | Produktzuordnung und Prüfliste |
 | M4 ✓ | Ansichten Monat, Zusammenfassung, Märkte, Produkt |
 | M5 ✓ | Preisverlauf und Inflation |
-| M6 (teils) | PWA ✓, systemd-Dienste unter `deploy/`. Entschieden bei der Umsetzung am 19.12.2026:
+| M6 (teils) | PWA ✓, Docker mit `setup.sh` und Simulation ✓ (Abschnitt 14), systemd-Dienste unter `deploy/`. Offen: Messung auf der echten 1060. Entschieden bei der Umsetzung am 19.12.2026:
 
 | Frage | Entscheidung |
 |---|---|
@@ -299,5 +304,109 @@ Entschieden bei der Umsetzung am 19.12.2026:
 
 Offen:
 
-1. **Zielserver:** Welche CPU und wie viel RAM hat der Rechner mit der GTX 1060? Davon hängt ab, ob das Profil q8-cpuproj (Bild-Encoder auf
-   der CPU) schnell genug ist oder q4-gpu besser passt. Nutzt dort schon etwas anderes die GPU?
+1. ~~Zielserver~~: i7-3770K, 16 GB, Debian 13 (19.12.2026). Profil q8-cpuproj nach Simulation (Abschnitt 14).
+2. Nutzt auf dem Zielserver schon etwas anderes die GPU? Der Treiberzweig dort (Debian 13: 550, CUDA 12.4) bestimmt die CUDA-Version des Images.
+
+## 14. Betrieb in Docker und Simulation des Zielservers
+
+Entschieden am 19.12.2026: Alles läuft in Docker und wird mit `./setup.sh` eingerichtet. HTTPS für die PWA kommt von Tailscale auf dem
+Host (`tailscale serve`), die App lauscht dann nur auf 127.0.0.1. Die systemd-Dienste unter `deploy/` bleiben als Alternative.
+
+**Zielserver:** Intel i7-3770K (Ivy Bridge, 4 Kerne, 8 Threads, AVX und F16C, **kein AVX2, kein FMA**), 16 GB RAM, Debian 13, GTX 1060 3 GB.
+
+| Teil | Entscheidung | Grund |
+|---|---|---|
+| CUDA im Image | 12.4.1 | CUDA 13 baut nicht für Pascal. Debian 13 bringt den Treiber 550, der höchstens CUDA 12.4 kann. Neuere Treiber führen 12.4 auch aus |
+| llama.cpp | Fest auf `65c49a2` (12.12.2026), mit dem Abschnitt 9 gemessen wurde | Messungen bleiben gültig |
+| CPU-Code | `GGML_NATIVE=OFF`, `GGML_BACKEND_DL`, `GGML_CPU_ALL_VARIANTS` | Ein auf dem Ryzen nativ gebautes Programm stürzt auf dem i7-3770K ab. So wählt llama.cpp beim Start die passende Variante |
+| GPU-Architekturen | Die erkannte Karte (`CUDA_ARCHS`), in der Simulation zusätzlich 61 | Kürzerer Build auf dem Server |
+| Oberfläche | Im App-Image gebaut und vom Node-Prozess ausgeliefert | Ein Ursprung, kein eigener Webserver |
+| Modelldateien | Von Hugging Face geladen, gegen `modelle.sha256` geprüft, als Volume eingebunden | Image klein, Profilwechsel ohne Neubau |
+| Profil | Ab 4 GB VRAM q8-gpu, darunter q8-cpuproj | Ergebnis der Simulation unten |
+
+**Simulation** (`./setup.sh --simulieren`, [compose.sim.yaml](compose.sim.yaml)) auf dem Entwicklungs-PC (Ryzen 9 9900X, RTX 3060):
+
+| Ressource | Abgebildet | Wie |
+|---|---|---|
+| VRAM 3 GB | ja | `vram-ballast` belegt die Karte, bis 2900 MiB frei sind (geschätzt für eine 1060 ohne Desktop), und belegt später frei werdenden Speicher nach. Zu viel geladen: `cudaMalloc failed: out of memory` wie auf der 1060 |
+| Befehlssatz | ja | `VLM_CPU_VARIANTE=ivybridge`: nur diese CPU-Variante wird geladen |
+| Kerne, RAM | ja | `cpuset` 4 Kerne mit ihren SMT-Geschwistern, `mem_limit` |
+| CPU-Tempo | grob | `cpus: 1.6`: ein Kern des 9900X ist rund 2,5-mal so schnell wie einer des i7-3770K (geschätzt aus Benchmarks). Langsamerer DDR3-Speicher fehlt |
+| GPU-Tempo, Pascal-Kernel | nein | llama.cpp wählt die Kernel nach der echten Karte. Die Zeiten sind für den GPU-Teil eine Untergrenze |
+
+Gemessen am 19.12.2026 mit `./setup.sh --simulieren --eval` (3 Bons des Goldsets):
+
+| Profil | VRAM-Spitze | Summe ohne Prüfung | Beträge richtig | MwSt-Tabelle | Zeichenfehler | Zeit je Bon |
+|---|---|---|---|---|---|---|
+| q4-gpu | 2235 MiB | 2 von 3 | 97,1 % | 1 von 3 | 25,3 % | 15 s |
+| **q8-cpuproj** | 2309 MiB | 3 von 3 | 100 % | 2 von 3 | 0,4 % | 104 s (51 bis 156) |
+
+- Beide passen in 3 GB. q4-gpu verfehlt die Ziele aus Abschnitt 11 schon an zwei echten Bons, q8-cpuproj erreicht sie. Rund 100 s je Bon
+  sind für die Hintergrundverarbeitung vertretbar, zehn Bons nacheinander dauern so etwa eine Viertelstunde.
+- Die MwSt-Tabelle eines Edeka-Bons wich mit der ivybridge-Variante ab (auf dem Ryzen mit AVX-512: richtig). Andere CPU-Varianten rechnen
+  den Bild-Encoder minimal anders. Summe und Positionen stimmten trotzdem.
+- Belastbar sind die Zahlen erst auf der echten 1060: `./setup.sh --eval` misst dort am Ende Zeit und VRAM-Spitze.
+
+## 15. Gescannte Bons und robustere Erkennung
+
+Stand 19.12.2026. Der Haushalt scannt Bons mit einem Brother MFC-L3760CDW in PDFs, je Seite ein JPEG mit 200 dpi auf weißem
+Grund. 16 solche Scans liegen unter `example-receipts/`: VollCorner, Denns, Edeka, Esso, Eni, Dehner, Alnatura, SWM Bäder.
+Zu jedem gibt es eine von Hand abgeschriebene `*.soll.json`. Bei allen gehen Positionen, Summe und MwSt-Gruppen auf den Cent auf.
+Abgeschrieben hat Claude am Bild. Ein Mensch hat sie noch nicht gegengelesen. Unsicherheiten stehen im Feld `hinweis`, etwa die
+zwei blassen Preise auf `…177`.
+
+**Eingang:** `server/pdf.ts` löst die Seitenbilder ohne neue Abhängigkeit aus dem PDF. Sie werden byte-gleich übernommen
+(geprüft gegen `pdfimages`). Das gilt im Eingangsordner, beim Upload und in `pnpm eval`.
+
+**Freistellen:** Auf dem weißen Scannerdeckel sind Papier und Grund gleich hell. Ist der Bildrand hell (Median ≥ 225), zählt,
+was sich vom Grund abhebt: Schrift und getöntes Papier. Spalten und Zeilen werden aufsummiert, der Bereich mit dem meisten
+Inhalt gilt, Lücken wie Leerzeilen werden überbrückt. Handyfotos auf dunklem Grund laufen wie bisher.
+
+**Was die Scans zeigten:** Das Modell las die echten Artikel schon zu 93 % richtig. Gescheitert sind die Bons an Zeilen, die
+keine Artikel sind. Die Scans sind lang, und unter der Summe steht viel: Kartenbeleg, TSE-Daten, Werbung, MwSt-Tabelle.
+
+| Fehlerbild (Beispiel) | Behandlung im Code |
+|---|---|
+| Kartenbeleg und Fußzeile als Position („Terminalnummer 7403,43“, „Bitte Beleg aufbewahren 30,10“) | Muster in `regeln.ts`, dazu Adressen und reine Zahlenzeilen |
+| Endbetrag als Artikel („Gesamtbetrag“, „Endbetrag in EUR“, „Zahlungsart: BAR“) | Muster |
+| Zeilen der MwSt-Tabelle als Artikel („1 7,00% 27,06 1,90 28,96“, „M Must“) | Muster |
+| Zusatzzeilen als eigene Position („3,000 x 2,29 EUR“, „30,00% Rabatt 4,99 -> 3,49“, „Tara: 22 g“ als 22,00) | An den Artikel darüber hängen. Bei Alnatura steht die Mengenzeile über dem Artikel |
+| Nach der Summe geht es weiter | Ist die Summe nach k Zeilen erreicht, fällt der Rest weg |
+| MwSt-Satz in der falschen Spalte („37,8“ statt 7) | Satz aus Netto, Steuer und Brutto berechnet (nur 7 und 19 %, andere müssen gedruckt sein) |
+| Kennzeichen „02“, „A:19,00%“, „M“ aus der Spaltenüberschrift | Vereinheitlicht; ein unbenutztes Tabellen-Kennzeichen wird dem fehlenden der Positionen zugeordnet |
+| Kennzeichen fehlen in einem ganzen Abschnitt | Eindeutige Aufteilung auf zwei Gruppen über die Gruppensummen |
+| Menge als Preis gelesen („Dinkelsemmel 3,00“ bei „3,000 x 1,29“) | Menge × Einzelpreis, wenn die Summe danach stimmt |
+| Kopf abgeschnitten (Denns-Logo fehlt) | Kette aus der Fußzeile („Mit der Denns Bio App …“), ohne Spaltenköpfe wie „Netto“ |
+
+**Lesungen und Abgleich:** Lesefehler des 2B-Modells sind meist zufällig. Mit anderen Abschnitten liest es dieselbe Zeile oft
+richtig. Deshalb gibt es vier Strategien, die nacheinander laufen, bis eine Lesung alle Prüfungen besteht:
+
+| Lesung | Abschnitte |
+|---|---|
+| 1 | Lange Bons in Abschnitten 1 : 1,6 mit 15 % Überlappung, kurze als Ganzes (wie bisher) |
+| 2 | Immer Abschnitte 1 : 1,6, bei langen Bons 30 % Überlappung (wie bisher) |
+| 3 | Kleinere Abschnitte 1 : 1,1 (größere Schrift), 25 % Überlappung |
+| 4 | Abschnitte 1 : 1,6, um einen halben Schritt versetzt: andere Schnittkanten |
+
+Besteht keine Lesung die Prüfung, setzt `server/erkennung/abgleich.ts` Zeilen aus den anderen Lesungen und ihren einzelnen
+Abschnitten ein: einen anderen Preis, ein anderes Kennzeichen oder eine dort zusätzlich gelesene Zeile. Übernommen wird nur die
+kleinste Änderung, die Summe und MwSt-Gruppen trifft, und nur, wenn sie eindeutig ist. Bei gleicher Größe gilt die mit weniger
+eingefügten Zeilen. Gibt es zwei gleich gute, bleibt der Bon in der Prüfliste. Wird abgeglichen, steht das als Hinweis am Bon.
+
+**Gemessen** mit `pnpm eval` (RTX 3060, 2b-q8-cpuproj, 19 Bons: 16 Scans, 2 Handyfotos, 1 synthetischer):
+
+| Stand | Summe stimmt | ohne Prüfung | Beträge richtig | MwSt-Tabelle | Zeichenfehler | Zeit je Bon |
+|---|---|---|---|---|---|---|
+| Vorher (Pipeline aus Abschnitt 4, Freistellen für Scans schon neu) | 21 % | 16 % | 92,9 % | 42 % | 12,9 % | 85 s |
+| Dasselbe mit Qwen3-VL-4B Q8_0 statt 2B | 26 % | 16 % | 91,5 % | 32 % | 14,3 % | 58 s |
+| Neue Regeln, vier Lesungen, Abgleich | 89 % | **84 %** | **98,6 %** | 63 % | 5,5 % | 76 s |
+
+- Ziel aus Abschnitt 11 für Beträge (≥ 98 %) erreicht, für „ohne Prüfung“ (≥ 90 %) noch nicht.
+- Was bleibt, landet in der Prüfliste und wird nicht still falsch übernommen: zwei fast unleserlich blasse Bons, bei denen
+  keine Lesung die Zeilen richtig hat (…177, …180), und ein Denns-Bon mit durchgängig falsch gelesenen Kennzeichen (…169).
+- Ein größeres Modell half nicht: Qwen3-VL-4B machte dieselben Fehler. Auf dem Zielserver liefe es zudem großenteils auf der
+  langsamen CPU. Weitere Modelle sind deshalb nicht im Setup. `vlm/start-vlm.sh` kennt aber 4B- und 8B-Profile für spätere Versuche.
+- Die Zeit je Bon steigt bei schwierigen Bons durch die weiteren Lesungen. Laut Nutzer ist das egal: Die Erkennung läuft im Hintergrund.
+- Schnell prüfen ohne Modell: `pnpm eval --roh ordner` speichert alle Rohantworten, `pnpm eval --aus ordner` wertet sie mit dem
+  aktuellen Code neu aus. Ein Durchlauf dauert unter einer Sekunde. So sind alle Regeln oben entstanden.
+

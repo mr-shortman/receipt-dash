@@ -1,0 +1,49 @@
+# Simulation des Zielservers auf einem stärkeren Rechner: ./setup.sh --simulieren
+# Ziel: Intel i7-3770K (Ivy Bridge, 4 Kerne / 8 Threads, AVX ohne AVX2/FMA), 16 GB RAM, GTX 1060 3 GB.
+#
+# Was das abbildet und was nicht (SPEC.md Abschnitt 14):
+#  - VRAM: realistisch. vram-ballast belegt die Karte, bis nur noch SIM_VRAM_FREI_MIB frei sind.
+#  - Befehlssatz: realistisch. llama.cpp nimmt die ivybridge-Variante (AVX, F16C), wie auf dem i7-3770K.
+#  - Kerne und RAM: per cpuset und mem_limit.
+#  - CPU-Tempo: grob. SIM_CPUS begrenzt die Rechenzeit; ein Kern des 9900X ist rund 2,5-mal so schnell (geschätzt).
+#  - GPU-Tempo: nicht. Die Kernel laufen auf der echten Karte, die Zeiten sind also eine Untergrenze.
+services:
+  vram-ballast:
+    image: receipt-dash-vlm
+    entrypoint: ["/app/vram-ballast"]
+    restart: unless-stopped
+    environment:
+      ZIEL_FREI_MIB: ${SIM_VRAM_FREI_MIB:-2900}
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ballast-bereit"]
+      interval: 2s
+      start_period: 30s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  vlm:
+    depends_on:
+      vram-ballast:
+        condition: service_healthy
+    environment:
+      VLM_CPU_VARIANTE: ivybridge
+      VLM_THREADS: "4"
+    cpuset: ${SIM_CPUSET:-0-3,12-15}
+    cpus: ${SIM_CPUS:-1.6}
+    mem_limit: 8g
+    memswap_limit: 8g
+
+  app:
+    cpuset: ${SIM_CPUSET:-0-3,12-15}
+    cpus: ${SIM_CPUS:-1.6}
+    mem_limit: 2g
+    memswap_limit: 2g
+
+  eval:
+    cpuset: ${SIM_CPUSET:-0-3,12-15}
+    cpus: ${SIM_CPUS:-1.6}

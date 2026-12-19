@@ -1,0 +1,126 @@
+{
+  "quelle": "scan",
+  "kette": "Denns",
+  "markt": "denn's Biomarkt GmbH",
+  "adresse": "Verdistr. 130, 81247 München",
+  "datum": "2026-07-27",
+  "uhrzeit": "17:52",
+  "zahlart": "karte",
+  "summe": "42,12",
+  "positionen": [
+    {
+      "text": "Universal Waschmittel",
+      "preis": "5,99",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Spaghettoni Semola no.7",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Apfelessig",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Pfand",
+      "preis": "0,08",
+      "mwst": "1",
+      "art": "pfand"
+    },
+    {
+      "text": "Pesto Ligure mit Parmesan",
+      "preis": "4,09",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Pesto Calabrese",
+      "preis": "4,09",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Pesto Rosso, vegan",
+      "preis": "4,09",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Hafer Omega-3 Drink",
+      "preis": "2,39",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Hafer Omega-3 Drink",
+      "preis": "2,39",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Hafer Omega-3 Drink",
+      "preis": "2,39",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Apfel; kg",
+      "zusatz": "Netto 0,500 kg x 3,99 EUR/kg",
+      "preis": "2,00",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Salat; ST, Blatt-Variationen",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Gurken; ST, Schlangen-",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Gurken; ST, Schlangen-",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Gurken; ST, Schlangen-",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Zitronen; kg;",
+      "zusatz": "0,382 kg x 6,99 EUR/kg",
+      "preis": "2,67",
+      "mwst": "1",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "1",
+      "satz": "7",
+      "netto": "27,06",
+      "steuer": "1,90",
+      "brutto": "28,96"
+    },
+    {
+      "kennzeichen": "2",
+      "satz": "19",
+      "netto": "11,06",
+      "steuer": "2,10",
+      "brutto": "13,16"
+    }
+  ]
+}

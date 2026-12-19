@@ -1,0 +1,100 @@
+{
+  "quelle": "scan",
+  "kette": "Vollcorner",
+  "markt": "VollCorner Biomarkt",
+  "adresse": "Kaspar-Kerll-Str. 47, 81245 München",
+  "datum": "2026-08-03",
+  "uhrzeit": "19:37",
+  "zahlart": "karte",
+  "summe": "42,58",
+  "hinweis": "Stark verblasstes, getöntes Papier",
+  "positionen": [
+    {
+      "text": "Apfelsaft naturtrüb",
+      "preis": "1,99",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Pfand",
+      "preis": "0,15",
+      "mwst": "2",
+      "art": "pfand"
+    },
+    {
+      "text": "Tomaten-Passata Rustica",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "BIO GORGONZOLA DOP 150g",
+      "preis": "4,79",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Hafercookies Zartbitter",
+      "preis": "3,79",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Bauernlaib",
+      "zusatz": "0,712 x 5,03 EUR; 30,00% Rabatt 7,19 -> 5,03",
+      "preis": "3,58",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Demeter Heumilch Mozzarella m",
+      "zusatz": "3,000 x 2,29 EUR",
+      "preis": "6,87",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Coco Vegan Mango Passionsfruch",
+      "zusatz": "2,000 x 1,19 EUR",
+      "preis": "2,38",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Waffel & Keks mit Kakaocreme",
+      "preis": "2,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Pizzateig",
+      "zusatz": "3,000 x 3,49 EUR",
+      "preis": "10,47",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Paprika rot",
+      "zusatz": "0,398 kg x 8,99 EUR/kg",
+      "preis": "3,58",
+      "mwst": "1",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "1",
+      "satz": "7",
+      "netto": "37,80",
+      "steuer": "2,64",
+      "brutto": "40,44"
+    },
+    {
+      "kennzeichen": "2",
+      "satz": "19",
+      "netto": "1,80",
+      "steuer": "0,34",
+      "brutto": "2,14"
+    }
+  ]
+}

@@ -39,6 +39,7 @@ const KETTEN: Array<{ kette: string; art: Marktart; muster: RegExp }> = [
   { kette: "Star", art: "Tankstelle", muster: /\bstar\b.*tank|orlen/ },
   { kette: "HEM", art: "Tankstelle", muster: /\bhem\b/ },
   { kette: "Obi", art: "Baumarkt", muster: /\bobi\b/ },
+  { kette: "Dehner", art: "Baumarkt", muster: /\bdehner\b/ },
   { kette: "Bauhaus", art: "Baumarkt", muster: /\bbauhaus\b/ },
   { kette: "Hornbach", art: "Baumarkt", muster: /hornbach/ },
   { kette: "Toom", art: "Baumarkt", muster: /\btoom\b/ },

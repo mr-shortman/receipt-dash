@@ -1,11 +1,13 @@
-// Misst die Erkennung am Goldset (vlm/testdaten/*.soll.json neben dem Bild). Aufruf: pnpm eval [--nur name] [--url http://127.0.0.1:8091]
+// Misst die Erkennung am Goldset (*.soll.json neben Bild oder PDF in vlm/testdaten und example-receipts).
+// Aufruf: pnpm eval [--nur name] [--url http://127.0.0.1:8091] [--ordner pfad …] [--roh ordner]
 // Kennzahlen nach SPEC.md Abschnitt 11. Ergebnis als Tabelle und als JSON unter eval/ergebnisse/.
 import { execFile } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { normalisieren } from "../server/bilder.ts";
-import { erkennen } from "../server/erkennung/ablauf.ts";
+import { istPdf, pdfSeiten } from "../server/pdf.ts";
+import { erkennen, type FotoRoh } from "../server/erkennung/ablauf.ts";
 import { llamaServer, PROMPT_VERSION } from "../server/erkennung/modell.ts";
 import { betragZuCent, satzAusText, textNormalisieren } from "../server/erkennung/umrechnen.ts";
 import type { Position } from "../server/erkennung/typen.ts";
@@ -15,7 +17,11 @@ const { values } = parseArgs({
   options: {
     nur: { type: "string" },
     url: { type: "string", default: process.env.VLM_URL ?? "http://127.0.0.1:8091" },
-    ordner: { type: "string", default: "vlm/testdaten" },
+    ordner: { type: "string", multiple: true, default: ["vlm/testdaten", "example-receipts"] },
+    // Rohantworten des Modells je Bon und Abschnitt als JSON ablegen, zur Fehlersuche
+    roh: { type: "string" },
+    // Gespeicherte Rohantworten (aus --roh) nur neu auswerten, ohne Modell: zum schnellen Prüfen von Regeln und Zusammenführen
+    aus: { type: "string" },
   },
 });
 
@@ -30,24 +36,36 @@ interface Soll {
 }
 
 const modell = llamaServer(values.url!);
-if (!(await modell.erreichbar())) {
+if (!values.aus && !(await modell.erreichbar())) {
   console.error(`Kein Modell unter ${values.url}. Erst vlm/start-vlm.sh starten.`);
   process.exit(1);
 }
 
-const ordner = values.ordner!;
-const faelle = readdirSync(ordner)
-  .filter((f) => f.endsWith(".soll.json"))
-  .map((f) => f.replace(/\.soll\.json$/, ""))
-  .filter((n) => !values.nur || n.includes(values.nur))
-  .map((name) => {
-    // Ein Bon kann aus mehreren Fotos bestehen: name.jpg oder name-1.jpg, name-2.jpg …
-    const bilder = readdirSync(ordner)
-      .filter((f) => /\.(jpe?g|png|heic)$/i.test(f) && (f.replace(/\.[^.]+$/, "") === name || new RegExp(`^${name}-\\d+\\.`).test(f)))
-      .sort();
-    return { name, bilder: bilder.map((b) => join(ordner, b)), soll: JSON.parse(readFileSync(join(ordner, `${name}.soll.json`), "utf8")) as Soll };
-  })
-  .filter((f) => f.bilder.length > 0);
+const faelle = values.ordner!
+  .filter((ordner) => existsSync(ordner))
+  .flatMap((ordner) =>
+    readdirSync(ordner)
+      .filter((f) => f.endsWith(".soll.json"))
+      .map((f) => f.replace(/\.soll\.json$/, ""))
+      .filter((n) => !values.nur || n.includes(values.nur))
+      .map((name) => {
+        // Ein Bon kann aus mehreren Fotos bestehen: name.jpg oder name-1.jpg, name-2.jpg …, oder aus einem PDF mit mehreren Seiten
+        const bilder = readdirSync(ordner)
+          .filter((f) => /\.(jpe?g|png|heic|pdf)$/i.test(f) && (f.replace(/\.[^.]+$/, "") === name || new RegExp(`^${name}-\\d+\\.`).test(f)))
+          .sort();
+        return { name, bilder: bilder.map((b) => join(ordner, b)), soll: JSON.parse(readFileSync(join(ordner, `${name}.soll.json`), "utf8")) as Soll };
+      })
+      .filter((f) => f.bilder.length > 0),
+  );
+
+/** Alle Fotos eines Falls: Bilddateien direkt, PDFs je Seite */
+async function fotosLesen(bilder: string[]) {
+  const roh = (await Promise.all(bilder.map(async (b) => {
+    const daten = readFileSync(b);
+    return istPdf(daten) ? await pdfSeiten(daten) : [daten];
+  }))).flat();
+  return Promise.all(roh.map(async (d) => ({ daten: (await normalisieren(d)).daten })));
+}
 
 // VRAM-Spitze: nvidia-smi alle 200 ms
 let vramSpitze = 0;
@@ -58,8 +76,17 @@ const zeilen: Array<Record<string, string | number | boolean>> = [];
 const summen = { bons: 0, summeOk: 0, ohnePruefung: 0, posSoll: 0, posRichtig: 0, betragRichtig: 0, mwstOk: 0, zeichen: 0, fehler: 0, datum: 0, kette: 0, zeit: 0 };
 
 for (const fall of faelle) {
-  const fotos = await Promise.all(fall.bilder.map(async (b) => ({ daten: (await normalisieren(readFileSync(b))).daten })));
-  const e = await erkennen(fotos, modell, { heute: new Date(`${fall.soll.datum}T12:00:00Z`), kettenSaetze: () => new Map() });
+  const gespeichert = values.aus ? (JSON.parse(readFileSync(join(values.aus, `${fall.name}.json`), "utf8")) as { fotos: FotoRoh[] }).fotos : null;
+  const fotos = gespeichert ? gespeichert.map((roh) => ({ daten: Buffer.alloc(0), roh })) : await fotosLesen(fall.bilder);
+  const e = await erkennen(fotos, gespeichert ? null : modell, {
+    heute: new Date(`${fall.soll.datum}T12:00:00Z`),
+    kettenSaetze: () => new Map(),
+    ...(gespeichert ? { rohNutzen: true, nurRoh: true } : {}),
+  });
+  if (values.roh) {
+    mkdirSync(values.roh, { recursive: true });
+    writeFileSync(join(values.roh, `${fall.name}.json`), JSON.stringify({ fotos: e.fotos, bon: e.bon, pruefung: e.pruefung }, null, 1));
+  }
   const soll = fall.soll;
   const paare = ausrichten(soll.positionen.map((p) => betragZuCent(p.preis)!), e.bon.positionen);
   let posRichtig = 0, betragRichtig = 0, fehler = 0, zeichen = 0;
@@ -75,9 +102,10 @@ for (const fall of faelle) {
     if (ist.art === s.art) posRichtig++;
     fehler += levenshtein(sollText, textNormalisieren(ist.text));
   });
+  // Satz und Brutto je Zeile; das Kennzeichen ist nur ein Etikett (gedruckt „02“, intern „2“) und wird über die Gruppenprüfung mitgeprüft
   const mwstOk =
     soll.mwst_tabelle.length === e.bon.steuer.length &&
-    soll.mwst_tabelle.every((s) => e.bon.steuer.some((t) => t.kennzeichen === s.kennzeichen && t.satz === satzAusText(s.satz) && t.brutto === betragZuCent(s.brutto)));
+    soll.mwst_tabelle.every((s) => e.bon.steuer.some((t) => t.satz === satzAusText(s.satz) && t.brutto === betragZuCent(s.brutto)));
   const summeOk = e.bon.summe === betragZuCent(soll.summe) && e.pruefung.summe.ok;
   const kette = ketteErkennen(e.bon.markt, e.bon.adresse).kette;
   summen.bons++;
@@ -130,10 +158,13 @@ const gesamt = {
   "Ziel v1": "Summe ohne Prüfung ≥ 90 %, Beträge ≥ 98 %",
 };
 console.log(gesamt);
-mkdirSync("eval/ergebnisse", { recursive: true });
-const datei = `eval/ergebnisse/${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}.json`;
-writeFileSync(datei, JSON.stringify({ gesamt, bons: zeilen }, null, 2));
-console.log(`Gespeichert: ${datei}`);
+// Nur echte Läufe mit dem Modell ablegen, nicht das Neuauswerten gespeicherter Antworten
+if (!values.aus) {
+  mkdirSync("eval/ergebnisse", { recursive: true });
+  const datei = `eval/ergebnisse/${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}.json`;
+  writeFileSync(datei, JSON.stringify({ gesamt, bons: zeilen }, null, 2));
+  console.log(`Gespeichert: ${datei}`);
+}
 
 /** Soll-Beträge den gelesenen Positionen zuordnen (längste gemeinsame Teilfolge über die Beträge). */
 function ausrichten(soll: number[], ist: Position[]): Array<number | null> {

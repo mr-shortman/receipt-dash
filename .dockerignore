@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+daten
+eingang
+modelle
+eval/ergebnisse
+example-receipts
+.env*
+*.tsbuildinfo

@@ -81,6 +81,16 @@ export function mengeAusText(text: string): { menge: Menge; rest: string; treffe
       treffer: preisMalAnzahl[0].trim(),
     };
   }
+  // Denns und VollCorner: „3,000 x 1,99 EUR“ (Stück, mit Nachkommastellen gedruckt) und „0,712 x 5,03 EUR“ (Gewicht ohne Einheit)
+  const dreiStellen = new RegExp(String.raw`(?:^|\s)(\d{1,3}[,.]\d{3})\s*[x×*]\s*(\d+,\d{2})(?:\s*(?:EUR|€))?(?!\s*/)`, "i").exec(text);
+  if (dreiStellen) {
+    const menge = zahl(dreiStellen[1]!);
+    return {
+      menge: { menge, einheit: Number.isInteger(menge) ? "stk" : "kg", einzelpreis: betragZuCent(dreiStellen[2]!) },
+      rest: schneide(text, dreiStellen),
+      treffer: dreiStellen[0].trim(),
+    };
+  }
   // „2 x 0,99“ oder „2 Stk x 0,99“
   const anzahlMalPreis = new RegExp(String.raw`(?:^|\s)(\d{1,3})\s*(?:st(?:k|ück)?\.?\s*)?[x×*]\s*(\d+,\d{2})(?:\s*(?:EUR|€))?`, "i").exec(text);
   if (anzahlMalPreis) {
@@ -130,8 +140,10 @@ export function packungAusText(text: string): { menge: number; einheit: Einheit 
  */
 export function kennzeichenNormalisieren(roh: string | null | undefined, bekannte: Iterable<string>): string | null {
   if (!roh) return null;
-  const zeichen = roh.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  let zeichen = roh.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!zeichen) return null;
+  // Rein numerische Kennzeichen ohne führende Null: „02“ (Dehner) ist dasselbe wie „2“
+  if (/^\d+$/.test(zeichen)) zeichen = String(Number(zeichen));
   const menge = new Set(bekannte);
   for (const z of zeichen) if (menge.has(z)) return z;
   return menge.size ? null : zeichen[0]!;

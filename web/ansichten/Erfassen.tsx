@@ -99,7 +99,7 @@ export function Erfassen() {
 
   // Aus der Galerie oder hineingezogen: ein Bon je Bild, außer „alle sind ein Bon“
   function dateienGewaehlt(liste: FileList | null | undefined) {
-    const dateien = [...(liste ?? [])].filter((d) => d.type.startsWith("image/") || /\.(heic|heif)$/i.test(d.name));
+    const dateien = [...(liste ?? [])].filter((d) => d.type.startsWith("image/") || d.type === "application/pdf" || /\.(heic|heif|pdf)$/i.test(d.name));
     if (!dateien.length) return;
     abschliessen();
     setNachFoto(false);
@@ -117,7 +117,7 @@ export function Erfassen() {
       <input
         ref={galerie}
         type="file"
-        accept="image/*,.heic,.heif"
+        accept="image/*,.heic,.heif,application/pdf,.pdf"
         multiple
         hidden
         onChange={(e) => {

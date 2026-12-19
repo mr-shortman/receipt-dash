@@ -1,0 +1,222 @@
+{
+  "quelle": "scan",
+  "kette": "Denns",
+  "markt": "denn's Biomarkt GmbH",
+  "adresse": "Verdistr. 130, 81247 München",
+  "datum": "2026-08-14",
+  "uhrzeit": "16:11",
+  "zahlart": "karte",
+  "summe": "128,04",
+  "positionen": [
+    {
+      "text": "Gurken; ST, Schlangen-",
+      "zusatz": "3,000 x 1,99 EUR",
+      "preis": "5,97",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Kartoffel Speckig regio",
+      "preis": "4,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Fruchtaufstrich Sauerkirsche",
+      "preis": "3,59",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Pesto Calabrese",
+      "preis": "3,49",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Pesto Verde, vegan",
+      "preis": "3,49",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Pesto Rosso, vegan",
+      "preis": "3,49",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Vegane Mayo",
+      "preis": "3,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "MIRASOLES Appassimento 2023",
+      "preis": "9,49",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Tortenbrie",
+      "preis": "4,55",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Gouda jung",
+      "preis": "4,16",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Heumilch Emmentaler",
+      "preis": "5,48",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Mandelmus",
+      "preis": "16,19",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Mozzarella",
+      "preis": "1,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Hartweizen-Fusilli",
+      "preis": "1,69",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Mozzarella",
+      "preis": "1,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Dinkelmehl Type 1050, dem",
+      "preis": "4,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Hafer Omega-3 Drink",
+      "preis": "2,39",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Hafer Omega-3 Drink",
+      "preis": "2,39",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Hafer Omega-3 Drink",
+      "preis": "2,39",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Apfel; kg",
+      "zusatz": "Netto 1,122 kg x 3,99 EUR/kg",
+      "preis": "4,48",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Emmer-Spaghetti Semola",
+      "preis": "3,79",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Winzi Weenies Vegan",
+      "preis": "3,89",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Lupinen-Rostbratwürstchen",
+      "preis": "3,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Bananen; kg",
+      "zusatz": "0,786 kg x 2,29 EUR/kg",
+      "preis": "1,80",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Salat; ST, Blatt-Variationen",
+      "preis": "2,19",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Auberginen; kg",
+      "zusatz": "0,284 kg x 5,49 EUR/kg",
+      "preis": "1,56",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Radieschen; ST",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Nektarinen; kg, gelb/weiß",
+      "zusatz": "Netto 0,606 kg x 5,99 EUR/kg",
+      "preis": "3,63",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Bruderhahn Eier 10er",
+      "zusatz": "30,00% Rabatt 4,99 -> 3,49",
+      "preis": "3,49",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Zwiebeln; kg, gelb",
+      "zusatz": "Netto 0,912 kg x 2,99 EUR/kg",
+      "preis": "2,73",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Tomaten;kg; Cherry,-/",
+      "zusatz": "Netto 0,762 kg x 12,98 EUR/kg",
+      "preis": "9,89",
+      "mwst": "1",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "1",
+      "satz": "7",
+      "netto": "104,10",
+      "steuer": "7,28",
+      "brutto": "111,38"
+    },
+    {
+      "kennzeichen": "2",
+      "satz": "19",
+      "netto": "14,00",
+      "steuer": "2,66",
+      "brutto": "16,66"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "quelle": "scan",
+  "kette": "Denns",
+  "markt": "denn's Biomarkt GmbH",
+  "adresse": "Verdistr. 130, 81247 München",
+  "datum": "2026-08-06",
+  "uhrzeit": "19:18",
+  "zahlart": "karte",
+  "summe": "52,56",
+  "positionen": [
+    {
+      "text": "Mozzarella",
+      "preis": "1,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Mozzarella",
+      "preis": "1,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Streichzarter Block",
+      "preis": "2,39",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Mozzarella",
+      "preis": "1,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Heumilch Emmentaler",
+      "preis": "5,56",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Tortenbrie",
+      "preis": "5,30",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Süßrahmbutter",
+      "preis": "3,49",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Soja Mango-Pfirsich",
+      "preis": "3,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Soja Mango-Pfirsich",
+      "preis": "3,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Soja Mango-Pfirsich",
+      "preis": "3,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Zimt, gemahlen",
+      "preis": "2,23",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Protein Pudding",
+      "preis": "1,69",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Protein Pudding",
+      "preis": "1,69",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Protein Pudding",
+      "preis": "1,69",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Salat; kg, Radicchio-",
+      "zusatz": "0,202 kg x 7,99 EUR/kg",
+      "preis": "1,61",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Bohnen; kg, Busch-, Bobby-",
+      "zusatz": "Netto 0,268 kg x 9,97 EUR/kg",
+      "preis": "2,67",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Tomaten;kg; Cherry,-/",
+      "zusatz": "Netto 0,448 kg x 12,98 EUR/kg",
+      "preis": "5,82",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Gurken; ST, Schlangen-",
+      "zusatz": "2,000 x 1,99 EUR",
+      "preis": "3,98",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Fenchel; kg",
+      "zusatz": "0,174 kg x 4,00 EUR/kg",
+      "preis": "0,70",
+      "mwst": "1",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "1",
+      "satz": "7",
+      "netto": "49,11",
+      "steuer": "3,45",
+      "brutto": "52,56"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "quelle": "scan",
+  "kette": "Alnatura",
+  "markt": "Alnatura Super Natur Markt",
+  "adresse": "Landsberger Str. 480-482, 81241 München",
+  "datum": "2026-08-04",
+  "uhrzeit": "19:32",
+  "zahlart": "bar",
+  "summe": "44,69",
+  "hinweis": "Mengenzeile (2 X 2,99 EUR) und Name bei Gewichtsware stehen ÜBER der Zeile mit dem Preis",
+  "positionen": [
+    {
+      "text": "Aceto Balsamico",
+      "preis": "5,49",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Kokos Mango vegan",
+      "preis": "5,98",
+      "mwst": "A",
+      "art": "artikel",
+      "menge": 2,
+      "einzelpreis": "2,99"
+    },
+    {
+      "text": "Räuchertofu",
+      "preis": "6,18",
+      "mwst": "A",
+      "art": "artikel",
+      "menge": 2,
+      "einzelpreis": "3,09"
+    },
+    {
+      "text": "Mozzarella",
+      "preis": "2,98",
+      "mwst": "A",
+      "art": "artikel",
+      "menge": 2,
+      "einzelpreis": "1,49"
+    },
+    {
+      "text": "Shoyu Sojasauce",
+      "preis": "6,99",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Cocktail-/ Cherrystrauchtomaten",
+      "zusatz": "0,412 kg x 12,9 EUR/kg",
+      "preis": "5,31",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "* Wochenangebot * 7,90 EUR/kg",
+      "preis": "-2,06",
+      "mwst": "A",
+      "art": "rabatt"
+    },
+    {
+      "text": "Paprika rot",
+      "zusatz": "0,354 kg x 12,9 EUR/kg",
+      "preis": "4,57",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Salat rot",
+      "preis": "2,49",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Bananen",
+      "zusatz": "1,002 kg x 2,49 EUR/kg",
+      "preis": "2,49",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Äpfel",
+      "zusatz": "0,254 kg x 3,99 EUR/kg",
+      "preis": "1,01",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Äpfel",
+      "zusatz": "0,818 kg x 3,99 EUR/kg",
+      "preis": "3,26",
+      "mwst": "A",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "A",
+      "satz": "7",
+      "netto": "41,77",
+      "steuer": "2,92",
+      "brutto": "44,69"
+    }
+  ]
+}

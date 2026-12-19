@@ -1,0 +1,28 @@
+{
+  "quelle": "scan",
+  "kette": "Stadtwerke München",
+  "markt": "Stadtwerke München GmbH Bäder",
+  "adresse": "Emmy-Noether-Str. 2, 80287 München",
+  "datum": "2026-08-08",
+  "uhrzeit": "20:01",
+  "zahlart": "karte",
+  "summe": "100,00",
+  "hinweis": "Kein Lebensmittelbon: Guthabenkarte Schwimmbad, 0 % MwSt, ohne Steuerkennzeichen",
+  "positionen": [
+    {
+      "text": "Transaktion: M-Bäderkarte 100€",
+      "preis": "100,00",
+      "mwst": "",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "",
+      "satz": "0",
+      "netto": "100,00",
+      "steuer": "0,00",
+      "brutto": "100,00"
+    }
+  ]
+}

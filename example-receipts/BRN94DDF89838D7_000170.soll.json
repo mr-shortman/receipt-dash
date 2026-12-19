@@ -1,0 +1,28 @@
+{
+  "quelle": "scan",
+  "kette": "Esso",
+  "markt": "ESSO Station ROC Deutschland GmbH",
+  "adresse": "Würmtal Str. 97, 81375 München",
+  "datum": "2026-08-06",
+  "uhrzeit": "10:50",
+  "zahlart": "karte",
+  "summe": "30,10",
+  "positionen": [
+    {
+      "text": "*000005 Diesel",
+      "zusatz": "*Zp 02 14,69 l 2,049 EUR/l",
+      "preis": "30,10",
+      "mwst": "A",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "A",
+      "satz": "19",
+      "netto": "25,29",
+      "steuer": "4,81",
+      "brutto": "30,10"
+    }
+  ]
+}

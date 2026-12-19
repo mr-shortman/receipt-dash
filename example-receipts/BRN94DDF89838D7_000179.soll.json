@@ -1,0 +1,41 @@
+{
+  "quelle": "scan",
+  "kette": "Agip/Eni",
+  "markt": "ENI Service Station",
+  "adresse": "Ettaler Str. 3, 82496 Oberau",
+  "datum": "2026-08-12",
+  "uhrzeit": "17:43",
+  "zahlart": "karte",
+  "summe": "47,12",
+  "hinweis": "Stark zerknittert. Kopfzeile oben angeschnitten. Die Promotion-Zeile (1€ Kaffee Rabatt) hat keinen Betrag.",
+  "positionen": [
+    {
+      "text": "*000003 DIESEL",
+      "zusatz": "*Zp 04 20,09 l 2,229 EUR/l",
+      "preis": "44,78",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "006917 Adh Johannisb Glas",
+      "preis": "2,19",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "100001 Flaschenpfand",
+      "preis": "0,15",
+      "mwst": "A",
+      "art": "pfand"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "A",
+      "satz": "19",
+      "netto": "39,60",
+      "steuer": "7,52",
+      "brutto": "47,12"
+    }
+  ]
+}

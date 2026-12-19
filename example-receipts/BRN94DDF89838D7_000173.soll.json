@@ -1,0 +1,40 @@
+{
+  "quelle": "scan",
+  "kette": "Dehner",
+  "markt": "Dehner",
+  "adresse": "Dachauer Str. 543, 80993 München",
+  "datum": "2026-08-08",
+  "zahlart": "karte",
+  "summe": "22,48",
+  "hinweis": "Datumszeile am unteren Rand abgeschnitten, Datum nur aus der TSE-Startzeit (UTC). Beträge mit Punkt gedruckt.",
+  "positionen": [
+    {
+      "text": "1 x DL Kleintierstreu",
+      "preis": "16,99",
+      "mwst": "02",
+      "art": "artikel"
+    },
+    {
+      "text": "SP",
+      "zusatz": "Preis: 1 x 14.99 = 14.99",
+      "preis": "-2,00",
+      "mwst": "02",
+      "art": "rabatt"
+    },
+    {
+      "text": "1 x Blüten-Heuhaus",
+      "preis": "7,49",
+      "mwst": "02",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "02",
+      "satz": "7",
+      "netto": "21,01",
+      "steuer": "1,47",
+      "brutto": "22,48"
+    }
+  ]
+}

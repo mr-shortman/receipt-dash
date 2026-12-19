@@ -4,3 +4,6 @@ daten/
 *.tsbuildinfo
 .env*
 !.env.example
+daten-sim/
+eingang/
+modelle/

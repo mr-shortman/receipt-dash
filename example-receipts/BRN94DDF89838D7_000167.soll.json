@@ -1,0 +1,30 @@
+{
+  "quelle": "scan",
+  "kette": "Vollcorner",
+  "markt": "VollCorner Biomarkt",
+  "adresse": "Kaspar-Kerll-Str. 47, 81245 München",
+  "datum": "2026-07-29",
+  "uhrzeit": "18:53",
+  "zahlart": "karte",
+  "summe": "43,13",
+  "positionen": [
+    { "text": "Lauch-/Frühlings-/Bund -Zwiebe", "preis": "3,19", "mwst": "1", "art": "artikel" },
+    { "text": "Gurken Schlangen", "preis": "2,29", "mwst": "1", "art": "artikel" },
+    { "text": "Gurken Schlangen", "preis": "2,29", "mwst": "1", "art": "artikel" },
+    { "text": "Kartoffeln gepackt 2 kg", "preis": "4,99", "mwst": "1", "art": "artikel" },
+    { "text": "Hafer Omega-3 Drink", "preis": "2,59", "mwst": "2", "art": "artikel" },
+    { "text": "Tomatenketchup Glas", "preis": "2,79", "mwst": "1", "art": "artikel" },
+    { "text": "Alternative zu Quark Natur 3,", "preis": "2,69", "mwst": "1", "art": "artikel" },
+    { "text": "Vegane Mayo", "preis": "3,99", "mwst": "1", "art": "artikel" },
+    { "text": "Walnusskernbruch", "preis": "3,49", "mwst": "1", "art": "artikel" },
+    { "text": "UR-Dinkel Baguette", "preis": "4,79", "mwst": "1", "art": "artikel" },
+    { "text": "Salat Romana", "preis": "2,49", "mwst": "1", "art": "artikel" },
+    { "text": "Äpfel", "zusatz": "0,440 kg x 3,99 EUR/kg", "preis": "1,76", "mwst": "1", "art": "artikel" },
+    { "text": "Mixsalat lose", "zusatz": "0,080 kg x 24,90 EUR/kg", "preis": "1,99", "mwst": "1", "art": "artikel" },
+    { "text": "Hafercookies Zartbitter", "preis": "3,79", "mwst": "1", "art": "artikel" }
+  ],
+  "mwst_tabelle": [
+    { "kennzeichen": "1", "satz": "7", "netto": "37,88", "steuer": "2,66", "brutto": "40,54" },
+    { "kennzeichen": "2", "satz": "19", "netto": "2,18", "steuer": "0,41", "brutto": "2,59" }
+  ]
+}

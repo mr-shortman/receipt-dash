@@ -8,6 +8,13 @@ import type { Bon, Pruefung } from "./typen.ts";
  * ihrem Betrag entspricht. Fehlen Netto und Steuer in der Tabelle, rechnet der Code sie aus Brutto und Satz.
  */
 export function steuerErgaenzen(bon: Bon, kette: Map<string, number>): { ausKette: boolean } {
+  // Kennzeichen der Tabelle, das an keiner Position steht, und genau ein Kennzeichen der Positionen, das in der Tabelle fehlt:
+  // dasselbe, falsch gelesen („M“ aus der Spaltenüberschrift „M Mwst“ statt „1“)
+  const anPositionen = new Set(bon.positionen.map((p) => p.kennzeichen).filter((k): k is string => !!k));
+  const ungenutzt = bon.steuer.filter((s) => !anPositionen.has(s.kennzeichen));
+  const unbekannt = [...anPositionen].filter((k) => !bon.steuer.some((s) => s.kennzeichen === k));
+  if (ungenutzt.length === 1 && unbekannt.length === 1) ungenutzt[0]!.kennzeichen = unbekannt[0]!;
+
   const tabelle = new Map(bon.steuer.map((s) => [s.kennzeichen, s.satz]));
   const ausKette = tabelle.size === 0 && kette.size > 0;
   const saetze = tabelle.size ? tabelle : kette;
@@ -34,6 +41,23 @@ export function steuerErgaenzen(bon: Bon, kette: Map<string, number>): { ausKett
           luecke.set(kz, l - p.preis);
         }
       }
+      // Zwei Gruppen, viele Zeilen ohne Kennzeichen (das Modell ließ sie in einem Abschnitt weg): die eindeutige Auswahl
+      // suchen, die die Lücke der einen Gruppe genau schließt, wenn der Rest die andere füllt
+      const rest = offen.filter((p) => !p.kennzeichen || !saetze.has(p.kennzeichen));
+      if (bon.steuer.length === 2 && rest.length > 1 && rest.length <= 22) {
+        const [a, b] = bon.steuer.map((s) => s.kennzeichen) as [string, string];
+        const zielA = luecke.get(a)!;
+        const gesamtRest = rest.reduce((x, p) => x + p.preis, 0);
+        if (gesamtRest - zielA === luecke.get(b)) {
+          const loesungen: number[] = [];
+          for (let maske = 0; maske < 1 << rest.length && loesungen.length < 2; maske++) {
+            let summe = 0;
+            for (let i = 0; i < rest.length; i++) if (maske & (1 << i)) summe += rest[i]!.preis;
+            if (summe === zielA) loesungen.push(maske);
+          }
+          if (loesungen.length === 1) rest.forEach((p, i) => (p.kennzeichen = loesungen[0]! & (1 << i) ? a : b));
+        }
+      }
     }
   }
 
@@ -46,6 +70,27 @@ export function steuerErgaenzen(bon: Bon, kette: Map<string, number>): { ausKett
     s.gelesen = false;
   }
   return { ausKette };
+}
+
+/**
+ * Preis aus Menge mal Einzelpreis, wenn die Summe sonst nicht stimmt: Das Modell liest bei „3,000 x 1,29 EUR“ gern die Menge
+ * als Preis (3,00 statt 3,87). Korrigiert wird nur, was die Summe des Bons danach genau trifft.
+ */
+export function mengenReparieren(bon: Bon) {
+  if (bon.summe == null) return;
+  const summe = () => bon.positionen.reduce((a, p) => a + p.preis, 0);
+  if (summe() === bon.summe) return;
+  const kandidaten = bon.positionen
+    .map((p) => ({ p, soll: p.menge != null && p.einzelpreis != null ? Math.round(p.menge * p.einzelpreis) : null }))
+    .filter((k): k is { p: (typeof bon.positionen)[number]; soll: number } => k.soll != null && k.soll > 0 && Math.abs(k.soll - k.p.preis) > 1);
+  if (!kandidaten.length) return;
+  const differenz = bon.summe - summe();
+  if (kandidaten.reduce((a, k) => a + k.soll - k.p.preis, 0) === differenz) {
+    for (const k of kandidaten) k.p.preis = k.soll;
+    return;
+  }
+  const einzeln = kandidaten.find((k) => k.soll - k.p.preis === differenz);
+  if (einzeln) einzeln.p.preis = einzeln.soll;
 }
 
 export function pruefen(bon: Bon, optionen: { heute: Date; ausKette?: boolean }): Pruefung {

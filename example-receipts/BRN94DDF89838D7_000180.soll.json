@@ -1,0 +1,35 @@
+{
+  "quelle": "scan",
+  "kette": "Vollcorner",
+  "markt": "VollCorner Biomarkt",
+  "adresse": "Kaspar-Kerll-Str. 47, 81245 München",
+  "datum": "2026-08-11",
+  "uhrzeit": "19:47",
+  "zahlart": "bar",
+  "summe": "4,40",
+  "positionen": [
+    {
+      "text": "Dinkelsemmel",
+      "zusatz": "3,000 x 1,29 EUR",
+      "preis": "3,87",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Zwiebeln rot",
+      "zusatz": "0,132 kg x 3,99 EUR/kg",
+      "preis": "0,53",
+      "mwst": "1",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "1",
+      "satz": "7",
+      "netto": "4,12",
+      "steuer": "0,28",
+      "brutto": "4,40"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "quelle": "scan",
+  "kette": "Denns",
+  "markt": "denn's Biomarkt GmbH",
+  "adresse": "Verdistr. 130, 81247 München",
+  "datum": "2026-08-01",
+  "uhrzeit": "16:47",
+  "zahlart": "bar",
+  "summe": "72,52",
+  "positionen": [
+    {
+      "text": "fritz-kola organic",
+      "zusatz": "2,000 x 1,39 EUR",
+      "preis": "2,78",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Pfand",
+      "preis": "0,16",
+      "mwst": "2",
+      "art": "pfand"
+    },
+    {
+      "text": "Bio Glutenfrei alkoholfrei",
+      "zusatz": "5,000 x 1,19 EUR",
+      "preis": "5,95",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Pfand",
+      "preis": "0,40",
+      "mwst": "2",
+      "art": "pfand"
+    },
+    {
+      "text": "MIRASOLES Appassimento 2023",
+      "preis": "9,49",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Süßer Hausmacher Senf",
+      "preis": "2,59",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Compact Blush sassy",
+      "preis": "3,99",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Pizza Prosciutto",
+      "preis": "5,49",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Hartweizen-Fusilli",
+      "preis": "1,69",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Salat; kg, Radicchio-",
+      "zusatz": "0,250 kg x 7,99 EUR/kg",
+      "preis": "2,00",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Organic Herbal Tonic",
+      "zusatz": "2,000 x 1,99 EUR",
+      "preis": "3,98",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Pfand",
+      "preis": "0,30",
+      "mwst": "2",
+      "art": "pfand"
+    },
+    {
+      "text": "Skyr 0,2% Mango",
+      "zusatz": "2,000 x 1,59 EUR",
+      "preis": "3,18",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Soja Vanille",
+      "preis": "3,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Soja Mango-Pfirsich",
+      "preis": "3,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Soja Mango-Pfirsich",
+      "preis": "3,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "BBQ Green Piece Veganes",
+      "preis": "4,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Scharfe Merguez 2.0",
+      "preis": "2,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Zitronen; kg;",
+      "zusatz": "0,402 kg x 6,99 EUR/kg",
+      "preis": "2,81",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Energy Drink",
+      "preis": "2,29",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Streichzarter Block",
+      "preis": "2,39",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Bohnen; kg, Busch-, Bobby-",
+      "zusatz": "Netto 0,300 kg x 9,97 EUR/kg",
+      "preis": "2,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Romacherrytomaten 250g",
+      "preis": "2,89",
+      "mwst": "1",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "1",
+      "satz": "7",
+      "netto": "40,33",
+      "steuer": "2,85",
+      "brutto": "43,18"
+    },
+    {
+      "kennzeichen": "2",
+      "satz": "19",
+      "netto": "24,64",
+      "steuer": "4,70",
+      "brutto": "29,34"
+    }
+  ]
+}

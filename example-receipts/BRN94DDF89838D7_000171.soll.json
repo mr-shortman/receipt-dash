@@ -1,0 +1,54 @@
+{
+  "quelle": "scan",
+  "kette": "Edeka",
+  "markt": "NK Südfilialen GmbH",
+  "adresse": "Bäckerstraße 1-3, 81241 München",
+  "datum": "2026-08-05",
+  "uhrzeit": "19:15",
+  "zahlart": "karte",
+  "summe": "21,74",
+  "posten": 6,
+  "positionen": [
+    {
+      "text": "Magnum Vegan Mand.",
+      "preis": "4,49",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Magnum Mandel",
+      "preis": "5,49",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Alpenhain Oba",
+      "preis": "4,78",
+      "mwst": "A",
+      "art": "artikel",
+      "menge": 2,
+      "einzelpreis": "2,39"
+    },
+    {
+      "text": "Darbo Hageb.Konfi.",
+      "preis": "2,99",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Langn.Flutschfing.",
+      "preis": "3,99",
+      "mwst": "A",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "A",
+      "satz": "7",
+      "netto": "20,32",
+      "steuer": "1,42",
+      "brutto": "21,74"
+    }
+  ]
+}

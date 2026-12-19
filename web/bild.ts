@@ -4,6 +4,8 @@
 const MAX = 2048;
 
 export async function bildVorbereiten(datei: File): Promise<Blob> {
+  // Gescannte PDFs löst der Server auf
+  if (datei.type === "application/pdf" || /\.pdf$/i.test(datei.name)) return datei;
   try {
     const bitmap = await createImageBitmap(datei, { imageOrientation: "from-image" });
     const skala = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));

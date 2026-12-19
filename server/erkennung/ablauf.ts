@@ -1,14 +1,26 @@
 // Erkennung eines Bons aus einem oder mehreren Fotos (Abschnitt 4 der Spezifikation, Schritte 1 bis 5).
 import { abschnitte, bereich, bonFinden, type Rahmen } from "../bilder.ts";
 import { PROMPT_VERSION, type Modell } from "./modell.ts";
-import { abweichung, pruefen, steuerErgaenzen } from "./pruefen.ts";
-import { umrechnen } from "./regeln.ts";
+import { abweichung, mengenReparieren, pruefen, steuerErgaenzen } from "./pruefen.ts";
+import { regelnAnwenden, umrechnen } from "./regeln.ts";
+import { abgleichen } from "./abgleich.ts";
 import { betragZuCent, datumAusText, uhrzeitAusText } from "./umrechnen.ts";
 import { zusammenfuehren } from "./zusammenfuehren.ts";
 import type { Bon, Pruefung, RohBon, RohTeil } from "./typen.ts";
 
 /** Ab diesem Seitenverhältnis (Höhe : Breite des freigestellten Bons) wird gleich in Abschnitte geteilt. */
 export const LANG_AB = 2.5;
+
+/**
+ * Lesestrategien in der Reihenfolge, in der sie versucht werden. 1 und 2 sind die ursprünglichen Versuche (gespeicherte
+ * Rohantworten bleiben gültig). verhaeltnis ist Höhe : Breite eines Abschnitts: kleiner heißt größere Schrift, mehr Aufrufe.
+ */
+const STRATEGIEN: Record<string, { teilen: "lang" | "immer" | "kurz"; verhaeltnis: number; ueberlappungLang: number; versatz?: number }> = {
+  "1": { teilen: "lang", verhaeltnis: 1.6, ueberlappungLang: 0.15 },
+  "2": { teilen: "immer", verhaeltnis: 1.6, ueberlappungLang: 0.3 },
+  "3": { teilen: "immer", verhaeltnis: 1.1, ueberlappungLang: 0.25 },
+  "4": { teilen: "immer", verhaeltnis: 1.6, ueberlappungLang: 0.2, versatz: 0.5 },
+};
 
 export interface TeilRoh {
   oben: number;
@@ -24,7 +36,7 @@ export interface FotoRoh {
   promptVersion: string;
   modell: string;
   rahmen: Rahmen | null;
-  versuche: Partial<Record<"1" | "2", { art: "ganz" | "abschnitte"; teile: TeilRoh[] }>>;
+  versuche: Partial<Record<string, { art: "ganz" | "abschnitte"; teile: TeilRoh[] }>>;
   /** Gezielte Nachfragen nach dem Datum, je Bereich */
   nachfragen?: Array<{ oben: number; unten: number; roh: string; datum: string; uhrzeit: string }>;
 }
@@ -37,7 +49,7 @@ export interface FotoEingabe {
 export interface Ergebnis {
   bon: Bon;
   pruefung: Pruefung;
-  versuch: 1 | 2;
+  versuch: number;
   fotos: FotoRoh[];
   modellAufrufe: number;
   dauerMs: number;
@@ -68,7 +80,7 @@ export async function erkennen(fotos: FotoEingabe[], modell: Modell | null, opti
     );
   }
 
-  async function versuch(nr: "1" | "2"): Promise<{ bon: Bon; pruefung: Pruefung; vollstaendig: boolean }> {
+  async function versuch(nr: string): Promise<{ bon: Bon; pruefung: Pruefung; vollstaendig: boolean; teile: RohTeil[] }> {
     const teile: RohTeil[] = [];
     let vollstaendig = true;
     for (const [i, f] of fotos.entries()) {
@@ -81,14 +93,14 @@ export async function erkennen(fotos: FotoEingabe[], modell: Modell | null, opti
         }
         const r = g.rahmen;
         const lang = r != null && r.hoehe / r.breite > LANG_AB;
-        // Versuch 1: lange Bons gleich in Abschnitten, sonst als Ganzes. Versuch 2: Abschnitte, bei schon geteilten Bons kleiner.
-        const teilen = nr === "2" || lang;
-        const bilder = await abschnitte(f.daten, r, { teilen, ueberlappung: nr === "2" && lang ? 0.3 : 0.15 });
+        const s = STRATEGIEN[nr]!;
+        const teilen = s.teilen === "immer" || (s.teilen === "lang" && lang) || (s.teilen === "kurz" && !lang);
+        const bilder = await abschnitte(f.daten, r, { teilen, ueberlappung: lang ? s.ueberlappungLang : 0.15, verhaeltnis: s.verhaeltnis, versatz: s.versatz });
         const art = teilen && bilder.length > 1 ? "abschnitte" : "ganz";
         const ergebnisse: TeilRoh[] = [];
         for (const [j, b] of bilder.entries()) {
           optionen.fortschritt?.(
-            `${mehrereFotos ? `Foto ${i + 1} von ${fotos.length}, ` : ""}${bilder.length > 1 ? `Abschnitt ${j + 1} von ${bilder.length}` : "ganzer Bon"}${nr === "2" ? ", zweiter Versuch" : ""}`,
+            `${mehrereFotos ? `Foto ${i + 1} von ${fotos.length}, ` : ""}${bilder.length > 1 ? `Abschnitt ${j + 1} von ${bilder.length}` : "ganzer Bon"}${nr !== "1" ? `, Versuch ${nr}` : ""}`,
           );
           const a = await modell.abschreiben(b.bild, art === "abschnitte" || mehrereFotos ? { i: j, n: bilder.length } : undefined);
           aufrufe++;
@@ -104,9 +116,10 @@ export async function erkennen(fotos: FotoEingabe[], modell: Modell | null, opti
     }
     const { roh, lagen } = zusammenfuehren(teile);
     const bon = umrechnen(roh, lagen);
+    mengenReparieren(bon);
     if (!bon.datum) await datumNachfragen(bon, teile);
     const { ausKette } = steuerErgaenzen(bon, optionen.kettenSaetze(bon.markt));
-    return { bon, pruefung: pruefen(bon, { heute: optionen.heute, ausKette }), vollstaendig };
+    return { bon, pruefung: pruefen(bon, { heute: optionen.heute, ausKette }), vollstaendig, teile };
   }
 
   /** Datum fehlt: die Abschnitte von unten nach oben gezielt nach dem Datum fragen (höchstens drei). */
@@ -133,14 +146,40 @@ export async function erkennen(fotos: FotoEingabe[], modell: Modell | null, opti
     }
   }
 
+  // Jede Strategie liest den Bon unabhängig. Die erste, deren Ergebnis alle Prüfungen besteht, gilt; sonst die mit der kleinsten
+  // Abweichung. Lesefehler des kleinen Modells sind meist zufällig: an anderen Schnittkanten oder in anderer Größe liest es richtig.
   let bestes = await versuch("1");
-  let nr: 1 | 2 = 1;
-  const zweiterVorhanden = gespeichert.some((g) => g.versuche["2"]);
-  if (!bestes.pruefung.ok && (modell || zweiterVorhanden)) {
-    const zweiter = await versuch("2");
-    if (zweiter.vollstaendig && abweichung(zweiter.pruefung) < abweichung(bestes.pruefung)) {
-      bestes = zweiter;
-      nr = 2;
+  let nr = 1;
+  const alle = [bestes];
+  for (const weiter of Object.keys(STRATEGIEN).slice(1)) {
+    if (bestes.pruefung.ok) break;
+    if (!modell && !gespeichert.some((g) => g.versuche[weiter])) continue;
+    const neu = await versuch(weiter);
+    if (!neu.vollstaendig) continue;
+    alle.push(neu);
+    if (abweichung(neu.pruefung) < abweichung(bestes.pruefung)) {
+      bestes = neu;
+      nr = Number(weiter);
+    }
+  }
+  // Keine Lesung stimmt allein: Zeilen aus den anderen Lesungen einsetzen, wenn das eindeutig zur Summe führt
+  if (!bestes.pruefung.ok && alle.length > 1) {
+    // Auch jeder Abschnitt für sich: Beim Zusammenführen gewinnt im Überlappungsbereich der obere, auch wenn der untere richtig las
+    // (bereinigt wie beim Zusammenführen: ohne Kartenbeleg, Fußzeile und Zeilen unter der Summe)
+    const abschnitte = alle.flatMap((a) => a.teile.map((t) => umrechnen({ ...zusammenfuehren([t]).roh, summe: undefined }, [])));
+    const positionen = abgleichen(bestes.bon, [...alle.filter((a) => a !== bestes).map((a) => a.bon), ...abschnitte]);
+    if (positionen) {
+      const bon: Bon = { ...bestes.bon, positionen: regelnAnwenden(positionen) };
+      const { ausKette } = steuerErgaenzen(bon, optionen.kettenSaetze(bon.markt));
+      const pruefung = pruefen(bon, { heute: optionen.heute, ausKette });
+      if (abweichung(pruefung) < abweichung(bestes.pruefung)) {
+        const geaendert = positionen.filter((p, i) => {
+          const vorher = bestes.bon.positionen[i];
+          return !vorher || vorher.preis !== p.preis || vorher.kennzeichen !== p.kennzeichen || vorher.text !== p.text;
+        }).length;
+        pruefung.hinweise.push(`${geaendert === 1 ? "Eine Zeile" : `${geaendert} Zeilen`} aus anderen Lesungen übernommen (Summe und MwSt stimmen damit)`);
+        bestes = { ...bestes, bon, pruefung };
+      }
     }
   }
   return { bon: bestes.bon, pruefung: bestes.pruefung, versuch: nr, fotos: gespeichert, modellAufrufe: aufrufe, dauerMs: Date.now() - start };

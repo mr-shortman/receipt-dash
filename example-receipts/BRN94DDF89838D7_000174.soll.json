@@ -1,0 +1,83 @@
+{
+  "quelle": "scan",
+  "kette": "Edeka",
+  "markt": "EDEKA Pasinger Marienplatz",
+  "adresse": "Planegger Straße 2, 81241 München",
+  "datum": "2026-08-11",
+  "uhrzeit": "19:19",
+  "zahlart": "karte",
+  "summe": "30,15",
+  "posten": 11,
+  "positionen": [
+    {
+      "text": "Stauds Konfitüre",
+      "preis": "4,89",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Schw.Tonic Water1l",
+      "preis": "1,99",
+      "mwst": "B",
+      "art": "artikel"
+    },
+    {
+      "text": "Pfand",
+      "preis": "0,15",
+      "mwst": "B",
+      "art": "pfand"
+    },
+    {
+      "text": "Darbo Hageb.Konfi.",
+      "preis": "4,29",
+      "mwst": "A",
+      "art": "artikel"
+    },
+    {
+      "text": "Herz.veg.Reib",
+      "preis": "1,98",
+      "mwst": "A",
+      "art": "artikel",
+      "menge": 2,
+      "einzelpreis": "0,99"
+    },
+    {
+      "text": "Mühl.Nuggets",
+      "preis": "6,58",
+      "mwst": "A",
+      "art": "artikel",
+      "menge": 2,
+      "einzelpreis": "3,29"
+    },
+    {
+      "text": "Greenf.Weißwu",
+      "preis": "6,98",
+      "mwst": "A",
+      "art": "artikel",
+      "menge": 2,
+      "einzelpreis": "3,49"
+    },
+    {
+      "text": "Mühl.Schnitz.veg.",
+      "preis": "3,29",
+      "mwst": "A",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "A",
+      "satz": "7",
+      "netto": "26,18",
+      "steuer": "1,83",
+      "brutto": "28,01"
+    },
+    {
+      "kennzeichen": "B",
+      "satz": "19",
+      "netto": "1,80",
+      "steuer": "0,34",
+      "brutto": "2,14"
+    }
+  ]
+}

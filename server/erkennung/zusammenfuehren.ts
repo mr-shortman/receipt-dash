@@ -1,7 +1,8 @@
 // Mehrere Abschriften (Abschnitte eines Fotos oder mehrere Fotos eines Bons) zu einer zusammenführen.
 // Zeilen in Aufnahmereihenfolge, doppelte Zeilen im Überlappungsbereich fallen weg. Kopf aus dem ersten Teil, Summe und
 // MwSt-Tabelle aus dem Teil, der sie wirklich zeigt.
-import { betragZuCent, textNormalisieren } from "./umrechnen.ts";
+import { betragZuCent, mengeAusText, textNormalisieren } from "./umrechnen.ts";
+import { ketteErkennen } from "../maerkte.ts";
 import { keinePosition, steuerzeileLesen, type MitLage } from "./regeln.ts";
 import type { RohBon, RohPosition, RohTeil } from "./typen.ts";
 
@@ -11,27 +12,16 @@ export function zusammenfuehren(teile: RohTeil[]): { roh: RohBon; lagen: MitLage
   const erstes = <K extends keyof RohBon>(k: K) => teile.map((t) => t.daten[k]).find((v) => v != null && String(v).trim() !== "") as RohBon[K];
   const letztes = <K extends keyof RohBon>(k: K) => [...teile].reverse().map((t) => t.daten[k]).find((v) => v != null && String(v).trim() !== "") as RohBon[K];
 
-  // MwSt-Tabelle: der letzte Teil mit mindestens einer gültigen Zeile (üblicher Satz wie 7 oder 19). Ein unlesbares Kennzeichen
-  // („MwSt“ statt „A“) ergänzt später umrechnen() aus den Positionen.
-  const gueltig = (z: NonNullable<RohBon["mwst_tabelle"]>[number]) => steuerzeileLesen(z, "?") != null;
-  const tabellenTeil = teile.findLastIndex((t) => (t.daten.mwst_tabelle ?? []).some(gueltig));
-  const tabelle = tabellenTeil >= 0 ? (teile[tabellenTeil]!.daten.mwst_tabelle ?? []).filter(gueltig) : [];
-  const saetze = new Set<number>();
-  const tabellenSumme = tabelle.reduce((a, z) => {
-    const zeile = steuerzeileLesen(z, "?")!;
-    if (saetze.has(zeile.satz)) return a;
-    saetze.add(zeile.satz);
-    return a + zeile.brutto;
-  }, 0);
-
   // Positionen bis einschließlich Teil `bis`, ohne Überlappung
   const positionenBis = (bis: number) => {
     const positionen: RohPosition[] = [];
     const herkunft: number[] = [];
     for (let i = 0; i <= bis && i < teile.length; i++) {
       const neu = (teile[i]!.daten.positionen ?? []).filter((p) => betragZuCent(p.preis) != null && !keinePosition(p.text, betragZuCent(p.preis)!));
-      const doppelt = ueberlappung(positionen, neu);
-      for (const p of neu.slice(doppelt)) {
+      const { vorherBis, neuAb } = anschluss(positionen, neu);
+      positionen.length = vorherBis;
+      herkunft.length = vorherBis;
+      for (const p of neu.slice(neuAb)) {
         positionen.push(p);
         herkunft.push(i);
       }
@@ -51,6 +41,28 @@ export function zusammenfuehren(teile: RohTeil[]): { roh: RohBon; lagen: MitLage
       if (b != null && /^\s*(summe|zu zahlen|gesamt|total)\b/i.test(p.text)) kandidaten.push({ teil: i, summe: b, text: p.preis });
     }
   });
+  // MwSt-Tabelle: Jeder Teil kann eine liefern, auch erfundene (Positionen als Tabellenzeilen, Fußzeile). Bevorzugt wird die,
+  // deren Brutto-Summe eine gelesene Summe ist, dann die mit den meisten stimmigen Zeilen (Netto + Steuer = Brutto zum Satz),
+  // bei Gleichstand die weiter unten. Ein unlesbares Kennzeichen („MwSt“ statt „A“) ergänzt später umrechnen() aus den Positionen.
+  const tabellen = teile
+    .map((t, i) => {
+      const saetze = new Set<number>();
+      const zeilen: Array<{ roh: NonNullable<RohBon["mwst_tabelle"]>[number]; brutto: number; geprueft: boolean }> = [];
+      for (const z of t.daten.mwst_tabelle ?? []) {
+        const zeile = steuerzeileLesen(z, "?");
+        if (!zeile || saetze.has(zeile.satz)) continue;
+        saetze.add(zeile.satz);
+        zeilen.push({ roh: z, brutto: zeile.brutto, geprueft: zeile.gelesen });
+      }
+      return { teil: i, zeilen, summe: zeilen.reduce((a, z) => a + z.brutto, 0), geprueft: zeilen.filter((z) => z.geprueft).length };
+    })
+    .filter((t) => t.zeilen.length > 0);
+  const besser = (a: (typeof tabellen)[number], b: (typeof tabellen)[number]) => (b.geprueft !== a.geprueft ? b.geprueft > a.geprueft : b.teil > a.teil);
+  const passend = tabellen.filter((t) => kandidaten.some((k) => k.summe === t.summe));
+  const gewaehlteTabelle = (passend.length ? passend : tabellen).reduce<(typeof tabellen)[number] | null>((a, t) => (!a || besser(a, t) ? t : a), null);
+  const tabelle = gewaehlteTabelle ? gewaehlteTabelle.zeilen.map((z) => z.roh) : [];
+  const tabellenSumme = gewaehlteTabelle?.summe ?? 0;
+
   let gewaehlt = kandidaten.find((k) => tabelle.length > 0 && k.summe === tabellenSumme);
   gewaehlt ??= kandidaten.find((k) => positionenBis(k.teil).positionen.reduce((a, p) => a + betragZuCent(p.preis)!, 0) === k.summe);
   if (!gewaehlt && kandidaten.length) {
@@ -61,9 +73,26 @@ export function zusammenfuehren(teile: RohTeil[]): { roh: RohBon; lagen: MitLage
   // Zeilen aus Teilen nach dem Summenteil liegen unter SUMME (Zahlung, MwSt, Fußzeile) und zählen nicht
   const { positionen, herkunft } = positionenBis(gewaehlt ? gewaehlt.teil : teile.length - 1);
 
+  // Kopf abgeschnitten (Scan, Denns-Logo fehlt): Die Kette steht dann oft noch in der Fußzeile („Mit der Denns Bio App …“).
+  // Nur Zeilen unterhalb der Summe, damit ein Artikel wie „REWE Bio …“ auf einem Penny-Bon nicht die Kette bestimmt.
+  let markt = erstes("markt");
+  let adresse = erstes("adresse");
+  if (!ketteErkennen(markt ?? null, adresse).bekannt && gewaehlt) {
+    // Ohne Spaltenköpfe und Summenzeilen: „Netto“ in „MwSt Netto Steuer Brutto“ ist nicht der Discounter
+    const fuss = teile
+      .slice(gewaehlt.teil)
+      .flatMap((t) => [t.daten.markt ?? "", ...(t.daten.positionen ?? []).map((p) => p.text ?? "")])
+      .filter((t) => t && !keinePosition(t, 1) && !/\bnetto\s+\d|\bnetto\b.*\b(steuer|brutto|mwst)\b/i.test(t));
+    const treffer = fuss.map((t) => ketteErkennen(t)).find((k) => k.bekannt && k.kette !== "Netto");
+    if (treffer) {
+      adresse ??= markt;
+      markt = treffer.kette;
+    }
+  }
+
   const roh: RohBon = {
-    markt: erstes("markt"),
-    adresse: erstes("adresse"),
+    markt,
+    adresse,
     datum: erstes("datum"),
     uhrzeit: erstes("uhrzeit"),
     zahlart: letztes("zahlart"),
@@ -77,10 +106,30 @@ export function zusammenfuehren(teile: RohTeil[]): { roh: RohBon; lagen: MitLage
 
 function gleicheZeile(a: RohPosition, b: RohPosition): boolean {
   if (betragZuCent(a.preis) !== betragZuCent(b.preis)) return false;
-  const ta = textNormalisieren(a.text);
-  const tb = textNormalisieren(b.text);
+  // Mengenangaben im Text („Zitronen; kg; 0,284 kg x 6,99 EUR/kg“) zählen nicht: Ein Abschnitt hängt sie an, der andere nicht
+  const ohneMenge = (t: string) => textNormalisieren(mengeAusText(t)?.rest || t);
+  const ta = ohneMenge(a.text);
+  const tb = ohneMenge(b.text);
   if (ta === tb) return true;
+  if (Math.min(ta.length, tb.length) >= 5 && (ta.startsWith(tb) || tb.startsWith(ta))) return true;
   return aehnlichkeit(ta, tb) >= 0.6;
+}
+
+/**
+ * Wie schließt neu an vorher an? Meist wiederholt neu das Ende von vorher: Dann fallen die ersten Zeilen von neu weg. Manchmal
+ * beginnt neu mitten in den letzten Zeilen von vorher (vorher las am unteren Rand noch Zeilen, abgeschnitten oder erfunden):
+ * Dann zählt ab dort neu, das diese Zeilen ganz sieht.
+ */
+export function anschluss(vorher: RohPosition[], neu: RohPosition[]): { vorherBis: number; neuAb: number } {
+  const k = ueberlappung(vorher, neu);
+  if (k > 0) return { vorherBis: vorher.length, neuAb: k };
+  let bestes = { vorherBis: vorher.length, neuAb: 0, laenge: 0 };
+  for (let j = Math.max(0, vorher.length - 12); j < vorher.length; j++) {
+    let m = 0;
+    while (j + m < vorher.length && m < neu.length && gleicheZeile(vorher[j + m]!, neu[m]!)) m++;
+    if (m >= 2 && m > bestes.laenge) bestes = { vorherBis: j, neuAb: 0, laenge: m };
+  }
+  return { vorherBis: bestes.vorherBis, neuAb: bestes.neuAb };
 }
 
 /** Wie viele Zeilen am Anfang von neu wiederholen das Ende von vorher? */

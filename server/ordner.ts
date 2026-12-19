@@ -3,9 +3,10 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync } from "node:fs";
 import { extname, join, parse } from "node:path";
 import type { Bons } from "./bons.ts";
+import { pdfSeiten } from "./pdf.ts";
 import { jetzt, type Datenbank } from "./db.ts";
 
-const BILDER = new Set([".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp"]);
+const BILDER = new Set([".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".pdf"]);
 const VERARBEITET = "verarbeitet";
 
 export class Ordnerueberwachung {
@@ -60,13 +61,25 @@ export class Ordnerueberwachung {
         // Erst übernehmen, wenn sich Größe und Zeit seit dem letzten Blick nicht mehr geändert haben
         if (vorher !== stand || st.size === 0) continue;
         const endung = extname(pfad).toLowerCase();
-        if (endung === ".pdf") {
-          this.pdfMelden(pfad);
-          continue;
-        }
         if (!BILDER.has(endung)) continue;
         try {
-          await this.bons.fotoAufnehmen(readFileSync(pfad), { quelle: "ordner", dateiname: parse(pfad).base, aufgenommen: new Date(st.mtimeMs).toISOString() });
+          const daten = readFileSync(pfad);
+          const dateiname = parse(pfad).base;
+          const aufgenommen = new Date(st.mtimeMs).toISOString();
+          if (endung === ".pdf") {
+            // Gescannte Bons: jede Seite wird ein eigener Bon. Gehören Seiten zusammen, schlägt die Prüfliste das Verbinden vor.
+            const seiten = await pdfSeiten(daten);
+            if (!seiten.length) {
+              this.pdfMelden(pfad);
+              continue;
+            }
+            for (const [i, seite] of seiten.entries()) {
+              const name = seiten.length > 1 ? `${dateiname} (Seite ${i + 1})` : dateiname;
+              await this.bons.fotoAufnehmen(seite, { quelle: "ordner", dateiname: name, aufgenommen });
+            }
+          } else {
+            await this.bons.fotoAufnehmen(daten, { quelle: "ordner", dateiname, aufgenommen });
+          }
           this.verschieben(pfad);
           this.gesehen.delete(pfad);
         } catch (e) {
@@ -110,7 +123,7 @@ export class Ordnerueberwachung {
     this.db.einfuegen("hinweis", {
       art: "pdf",
       datei,
-      text: `PDF im Eingangsordner: ${datei}. Digitale Bons liest receipt-dash noch nicht, die Datei bleibt liegen.`,
+      text: `PDF im Eingangsordner ohne gescanntes Bild: ${datei}. Digitale Bons (eBons) liest receipt-dash noch nicht, die Datei bleibt liegen.`,
       angelegt: jetzt(),
     });
   }

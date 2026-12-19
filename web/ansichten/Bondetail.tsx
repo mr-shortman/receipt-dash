@@ -286,7 +286,7 @@ export function Bondetail({ id }: { id: number }) {
             <h2>Erkennung</h2>
             <p className="klein leise" style={{ margin: "0 0 14px" }}>
               {b.modell ? `${b.modell.split("/").pop()}, ` : ""}
-              {b.versuch ? `${b.versuch === 2 ? "zweiter Versuch (Abschnitte)" : "erster Versuch"}, ` : ""}
+              {b.versuch ? `${b.versuch === 1 ? "erste Lesung" : `Lesung ${b.versuch} von 4`}, ` : ""}
               {b.dauer_ms ? `${(b.dauer_ms / 1000).toFixed(1)} s` : ""}
               {b.name_gelesen ? ` · Markt gelesen als „${b.name_gelesen}“` : ""}
               {b.manuell ? " · von Hand geändert" : ""}

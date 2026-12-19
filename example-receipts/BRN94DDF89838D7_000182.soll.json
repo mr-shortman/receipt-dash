@@ -1,0 +1,186 @@
+{
+  "quelle": "scan",
+  "kette": "Denns",
+  "markt": "denn's Biomarkt GmbH",
+  "adresse": "Verdistr. 130, 81247 München",
+  "datum": "2026-08-08",
+  "uhrzeit": "17:14",
+  "zahlart": "karte",
+  "summe": "69,21",
+  "positionen": [
+    {
+      "text": "Salat; ST, Blatt-Variationen",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Hafer Omega-3 Drink",
+      "preis": "2,39",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Hafer Omega-3 Drink",
+      "preis": "2,39",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Tofu Black Forest",
+      "preis": "3,69",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Zartbitter Schokolade 60%",
+      "preis": "2,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Spirelli Semola",
+      "preis": "1,49",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Tofu Black Forest",
+      "preis": "3,69",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Soja Vanille",
+      "preis": "3,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Honigwaffeln",
+      "preis": "2,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Kokos & Schoko Zartbitter",
+      "preis": "1,49",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Fruchtriegel Peanut",
+      "zusatz": "2,000 x 2,19 EUR",
+      "preis": "4,38",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Fruchtriegel Cacao",
+      "preis": "2,19",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Fruchtriegel Cashew",
+      "zusatz": "2,000 x 2,19 EUR",
+      "preis": "4,38",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Frischhefe",
+      "preis": "0,79",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Apfelsaft klar",
+      "preis": "2,19",
+      "mwst": "2",
+      "art": "artikel"
+    },
+    {
+      "text": "Pfand",
+      "preis": "0,15",
+      "mwst": "2",
+      "art": "pfand"
+    },
+    {
+      "text": "Cornichons aus Bayern",
+      "preis": "3,19",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Soja Mango-Pfirsich",
+      "preis": "3,29",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Sauerrahmbutter",
+      "preis": "2,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Zitronen; kg;",
+      "zusatz": "0,284 kg x 6,99 EUR/kg",
+      "preis": "1,99",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Braumeister",
+      "zusatz": "30,00% Rabatt",
+      "preis": "4,21",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Gurken; ST, Schlangen-",
+      "zusatz": "3,000 x 1,99 EUR",
+      "preis": "5,97",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Apfel; kg",
+      "zusatz": "Netto 0,652 kg x 3,99 EUR/kg",
+      "preis": "2,60",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Zwiebeln rot/ rosé; kg",
+      "zusatz": "Netto 0,428 kg x 3,79 EUR/kg",
+      "preis": "1,62",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Paprika; kg, Spitz-, bunt",
+      "zusatz": "Netto 0,358 kg x 9,98 EUR/kg",
+      "preis": "3,57",
+      "mwst": "1",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "1",
+      "satz": "7",
+      "netto": "58,00",
+      "steuer": "4,09",
+      "brutto": "62,09"
+    },
+    {
+      "kennzeichen": "2",
+      "satz": "19",
+      "netto": "5,99",
+      "steuer": "1,13",
+      "brutto": "7,12"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+# receipt-dash in Docker. Einrichten und starten: ./setup.sh (schreibt .env, lädt die Modelle, baut, startet).
+# Danach reicht `docker compose up -d` bzw. `docker compose stop vlm`, wenn die GPU anderweitig gebraucht wird.
+services:
+  vlm:
+    build:
+      context: .
+      dockerfile: docker/vlm.Dockerfile
+      args:
+        CUDA_ARCHS: ${CUDA_ARCHS:-61-real;86-real}
+    image: receipt-dash-vlm
+    restart: unless-stopped
+    environment:
+      VLM_PROFIL: ${VLM_PROFIL:-2b-q8-cpuproj}
+      VLM_THREADS: ${VLM_THREADS:-}
+      VLM_CPU_VARIANTE: ${VLM_CPU_VARIANTE:-}
+    volumes:
+      - ${MODELLE_ORDNER:-./modelle}:/modelle:ro
+    # Nur lokal erreichbar, z. B. für `pnpm eval` oder `pnpm dev` auf dem Host
+    ports:
+      - "127.0.0.1:${VLM_PORT_HOST:-8091}:8091"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+    image: receipt-dash-app
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      VLM_URL: http://vlm:8091
+      EINGANG: ${EINGANG_ORDNER:+/eingang}
+      EINGANG_INTERVALL: ${EINGANG_INTERVALL:-10000}
+      AUFNAHME_TIMEOUT: ${AUFNAHME_TIMEOUT:-120000}
+    volumes:
+      - ${DATEN_ORDNER:-./daten}:/daten
+      - ${EINGANG_ORDNER:-./eingang}:/eingang
+    # Ohne Login: nur im LAN oder hinter Tailscale (APP_BIND=127.0.0.1 und `tailscale serve`)
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-5190}:5190"
+
+  # Erkennung am Goldset messen: docker compose run --rm eval [--nur name]
+  eval:
+    profiles: [eval]
+    image: receipt-dash-app
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    entrypoint: ["node", "--disable-warning=ExperimentalWarning", "eval/eval.ts"]
+    environment:
+      VLM_URL: http://vlm:8091
+    volumes:
+      - ./eval/ergebnisse:/app/eval/ergebnisse
+      - ./vlm/testdaten:/app/vlm/testdaten:ro
+      - ./example-receipts:/app/example-receipts:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [utility]  # nur nvidia-smi für die VRAM-Messung

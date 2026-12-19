@@ -1,0 +1,33 @@
+{
+  "quelle": "scan",
+  "kette": "Denns",
+  "markt": "denns BioMarkt",
+  "adresse": "Verdistr. 130, 81247 München",
+  "datum": "2026-08-01",
+  "zahlart": "bar",
+  "summe": "7,10",
+  "hinweis": "Sehr blasser Druck. Welcher der beiden Preise 3,80 und welcher 3,30 ist, ist nur aus der Form der Ziffern geschlossen; die Summe 7,10 stimmt so. Minute der Uhrzeit unleserlich.",
+  "positionen": [
+    {
+      "text": "Steinofenbaguette 400 g",
+      "preis": "3,80",
+      "mwst": "1",
+      "art": "artikel"
+    },
+    {
+      "text": "Roggenkopf",
+      "preis": "3,30",
+      "mwst": "1",
+      "art": "artikel"
+    }
+  ],
+  "mwst_tabelle": [
+    {
+      "kennzeichen": "1",
+      "satz": "7",
+      "netto": "6,63",
+      "steuer": "0,47",
+      "brutto": "7,10"
+    }
+  ]
+}
