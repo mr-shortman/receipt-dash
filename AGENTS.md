@@ -41,3 +41,6 @@ Kassenbons fotografieren oder scannen, von einem lokalen Bildmodell (Qwen3-VL-2B
 Größere Arbeit läuft über Aufgabendateien in [aufgaben/](aufgaben/README.md): Qwen setzt um (`/umsetzen NNN` in pi), Claude prüft
 (`/pruefen NNN`). Die Aufgabendatei ist der einzige Kanal zwischen beiden: Bericht und Befunde stehen dort, nicht im Chat.
 Fertig heißt: `pnpm typecheck` und `pnpm test` grün, alle Abnahmekriterien erfüllt, Bericht geschrieben.
+
+Basis ist `develop`: Jede Aufgabe zweigt als `aufgabe/NNN` von `origin/develop` ab und wird nach der Prüfung mit
+`aufgaben/uebernehmen.sh NNN` dorthin gemerged. Nie direkt auf `main` oder `develop` committen, außer neuen Aufgabendateien.

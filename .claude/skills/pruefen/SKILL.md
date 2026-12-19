@@ -1,32 +1,27 @@
 ---
 name: pruefen
-description: Prüft eine von Qwen umgesetzte Aufgabe aus aufgaben/ (Branch aufgabe/NNN) gegen ihre Abnahmekriterien und schreibt die Befunde in die Aufgabendatei. Aufruf /pruefen NNN.
+description: Prüft eine von Qwen umgesetzte Aufgabe aus aufgaben/ (Branch aufgabe/NNN) gegen ihre Abnahmekriterien, schreibt die Befunde in die Aufgabendatei und merged sie bei „fertig“ nach develop. Aufruf /pruefen NNN.
 argument-hint: "<NNN>"
 ---
 
 Prüfe die Aufgabe NNN = `$ARGUMENTS`. Ziel: wenig Tokens, klare Befunde, die ein kleineres lokales Modell ohne Rückfrage
-umsetzen kann. Du änderst keinen Code. Du schreibst nur in die Aufgabendatei.
+umsetzen kann. Du änderst keinen Code. Du schreibst nur in die Aufgabendatei. Die Git-Schritte erledigen Skripte.
 
-## 1. Worktree vorbereiten
+## 1. Worktree
 
-Steht das aktuelle Verzeichnis schon auf Branch `aufgabe/NNN` (so startet `aufgaben/pruefen.sh`): weiter mit 2.
-
-Der Haupt-Checkout kann fremde offene Änderungen haben: dort nichts umschalten, nichts committen.
+Steht das aktuelle Verzeichnis schon auf `origin/aufgabe/NNN` (so startet `aufgaben/pruefen.sh`): weiter mit 2. Sonst:
 
 ```sh
-git fetch origin
-W=../receipt-dash-pruefen
-[ -d "$W" ] || git worktree add --detach "$W" origin/main
-cd "$W" && git switch -C aufgabe/NNN origin/aufgabe/NNN
-[ -d node_modules ] || pnpm install --frozen-lockfile --offline
+aufgaben/arbeitsbaum.sh aufgabe/NNN    # gibt den Pfad W aus
 ```
 
-Gibt es `origin/aufgabe/NNN` nicht: abbrechen und sagen, dass Qwen noch nicht gepusht hat.
+Alle weiteren Befehle laufen in W (`cd W && …`). Im Haupt-Checkout nichts umschalten und nichts committen. Fehlt der Branch auf
+origin: abbrechen und sagen, dass Qwen noch nicht gepusht hat.
 
 ## 2. Lesen, sparsam
 
 1. Die Aufgabendatei `aufgaben/NNN-*.md` ganz (Ziel, Abnahmekriterien, Bericht, frühere Prüfungen).
-2. `git diff origin/main...HEAD --stat`, dann `git diff origin/main...HEAD` (ohne die Aufgabendatei selbst).
+2. `git diff origin/develop...HEAD --stat`, dann `git diff origin/develop...HEAD -- . ':!aufgaben/'`.
 3. Weiteren Code nur lesen, wo der Diff ohne ihn nicht zu beurteilen ist. Nicht das ganze Repo erkunden.
 
 ## 3. Selbst nachprüfen
@@ -64,8 +59,17 @@ Status setzen: `fertig`, wenn keine Befunde bleiben, sonst `Nacharbeit`. Bei `fe
 ## 6. Übergeben
 
 ```sh
-git add aufgaben/ && git commit -m "NNN: Prüfung Runde N" && git push origin aufgabe/NNN
+git add aufgaben/ && git commit -m "NNN: Prüfung Runde N" && git push origin HEAD:aufgabe/NNN
 ```
 
-Antworte dem Nutzer kurz: Status, Zahl der Befunde, bei `fertig` ein Vorschlag für den Merge (`git merge --ff-only` oder PR).
-Mergen nur, wenn der Nutzer es sagt.
+Bei `fertig` danach nach develop übernehmen:
+
+```sh
+aufgaben/uebernehmen.sh NNN
+```
+
+Das Skript merged nur bei Status `fertig`, ohne Konflikt und mit grünem Typecheck und Tests auf dem Ergebnis, pusht develop und
+löscht den Branch. Scheitert es (Exitcode 2: Konflikt, 3: rot nach dem Merge), trag das als Befund in einer neuen Runde ein,
+setz den Status auf `Nacharbeit` und pushe wie oben. Selbst nichts zusammenführen oder reparieren.
+
+Antworte dem Nutzer kurz: Status, Zahl der Befunde, bei `fertig` den Merge-Commit auf develop.

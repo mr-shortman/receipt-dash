@@ -1,7 +1,7 @@
 # 003 Kette erkennen, wenn das Modell die Adresse als Marktnamen liefert
 
 Status: offen
-Hängt ab von: 001 gemergt; `eval/roh/` mit Rohantworten aller 19 Bons auf `origin/main` (einmal von Hand mit laufendem
+Hängt ab von: 001 gemergt; `eval/roh/` mit Rohantworten aller 19 Bons auf `develop` (einmal von Hand mit laufendem
 Bildmodell: `pnpm eval --roh eval/roh`, siehe `aufgaben/README.md`)
 
 ## Ziel
