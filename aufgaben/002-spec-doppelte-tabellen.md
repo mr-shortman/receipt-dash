@@ -1,8 +1,8 @@
 # 002 SPEC.md: dreifache Entscheidungstabelle zusammenführen
 
 Status: offen
-Hängt ab von: Änderungen eines anderen Agenten an `SPEC.md` müssen auf `origin/main` sein. Prüfen: `git log origin/main -1 -- SPEC.md`
-muss neuer sein als der 19.12.2026, 16:37. Sonst `blockiert`.
+Hängt ab von: Commit a5016f3 (neuer Stand von `SPEC.md`) auf `origin/main`. Prüfen: `git merge-base --is-ancestor a5016f3 origin/main`.
+Sonst `blockiert`.
 
 ## Ziel
 

@@ -1,7 +1,7 @@
 # 001 Kette trotz Lesefehlern erkennen
 
 Status: offen
-Hängt ab von: – (im Haupt-Checkout liegt noch eine uncommittete Zeile für Dehner in `KETTEN`, beim Mergen auf einen trivialen Konflikt achten)
+Hängt ab von: –
 
 ## Ziel
 
