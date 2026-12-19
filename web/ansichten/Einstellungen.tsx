@@ -1,4 +1,4 @@
-// Einstellungen: Kategorien, Märkte, Steuerkennzeichen je Kette, Schwellwert, Modell und Neuauswertung.
+// Einstellungen: Kategorien, Märkte, Steuerkennzeichen je Kette, Schwellwert, Modell, Neuauswertung und CSV-Export.
 import { useState } from "react";
 import { datumDe } from "../../shared/geld.ts";
 import type { Status } from "../App.tsx";
@@ -14,11 +14,19 @@ interface Maerkte {
   marktarten: string[];
 }
 
+/** Heute als JJJJ-MM-TT, nach lokaler Zeit. */
+function heuteIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export function Einstellungen({ status }: { status: Status | null }) {
   const { daten: d, fehler, laden } = useDaten<Daten>("/einstellungen");
   const m = useDaten<Maerkte>("/maerkte");
   const [meldung, setMeldung] = useState<string | null>(null);
   const [neueKategorie, setNeueKategorie] = useState("");
+  const [exportVon, setExportVon] = useState(`${new Date().getFullYear()}-01-01`);
+  const [exportBis, setExportBis] = useState(heuteIso);
 
   async function tun(f: () => Promise<unknown>, erfolg?: string) {
     setMeldung(null);
@@ -212,6 +220,30 @@ export function Einstellungen({ status }: { status: Status | null }) {
         ) : (
           <p className="leise">Noch keine.</p>
         )}
+      </section>
+
+      <section className="karte stapel">
+        <h2>Export</h2>
+        <p className="klein leise" style={{ margin: 0 }}>
+          Positionen und Bons eines Zeitraums als CSV für Excel und LibreOffice. Enthalten sind nur fertige oder prüfungsreife Bons mit Datum;
+          der Bis-Tag ist nicht inklusive.
+        </p>
+        <div className="zeile">
+          <label className="feld">
+            <span>Von</span>
+            <input type="date" value={exportVon} onChange={(e) => setExportVon(e.target.value)} />
+          </label>
+          <label className="feld">
+            <span>Bis</span>
+            <input type="date" value={exportBis} onChange={(e) => setExportBis(e.target.value)} />
+          </label>
+          <a className="knopf" href={`/api/export/positionen.csv?von=${exportVon}&bis=${exportBis}`} download>
+            Positionen als CSV
+          </a>
+          <a className="knopf" href={`/api/export/bons.csv?von=${exportVon}&bis=${exportBis}`} download>
+            Bons als CSV
+          </a>
+        </div>
       </section>
     </div>
   );
