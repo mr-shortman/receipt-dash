@@ -1,6 +1,6 @@
 # 005 CSV-Export von Positionen und Bons
 
-Status: zur Prüfung
+Status: fertig
 Hängt ab von: 004 (nutzt `centAlsText` aus `shared/geld.ts`)
 
 ## Ziel
@@ -130,3 +130,8 @@ Beide Befunde aus Runde 1 behoben.
 Prüfbefehle: typecheck grün, test 89 bestanden
 - [x] `web/ansichten/Einstellungen.tsx` Abschnitt „Export": Das Bis-Feld geht unverändert als ausschließliches `bis` an die API. Mit dem Standard „bis heute“ fehlen so die Bons von heute, und das widerspricht dem Zeitraum-Formular in `web/zeitraum.tsx:98-110`. Dort heißt das Feld „Bis einschließlich“, und zum Senden wird ein Tag addiert. Erwartet: Das Feld heißt „Bis einschließlich“. Beide Links senden `bis` = Folgetag von `exportBis`, berechnet wie in `zeitraum.tsx:98` (`new Date(Date.parse(bis) + 86400000).toISOString().slice(0, 10)`). Ist `exportBis` leer, fällt `bis` weg. Den Satz „der Bis-Tag ist nicht inklusive“ im Hinweistext streichen. Beispiel: Ist das Feld auf 2026-12-19 gesetzt, zeigt der Link `bis=2026-12-20`. — Behoben: Feld umbenannt, Links senden den Folgetag, leerendes Feld lässt `bis` weg, Hinweistext-Satz gestrichen.
 - [x] `server/export.ts` `positionenCsv`, Spalte `Steuersatz`: `String(Math.round(z.satz))` verfälscht Sätze, die keine ganzen Zahlen sind (5,5 wird zu „6“). Bei ganzen Zahlen ist das Runden überflüssig, denn `String(7)` ergibt schon „7“. Erwartet: Ausgabe wie bei `mengeFeld`, also `String(z.satz).replace(".", ",")`. Testfall in `test/export.test.ts`: eine Position mit `satz: 5.5` ergibt `5,5` in Spalte 10, eine mit `satz: 19` ergibt `19`. — Behoben: Runden entfernt, Ausgabe wie `mengeFeld`; neuer Testfall 5,5 → „5,5“ und 19 → „19“.
+
+### Runde 2 (Claude, 2026-12-19)
+Prüfbefehle: typecheck grün, test 90 bestanden
+
+Beide Befunde aus Runde 1 behoben, keine neuen Befunde.
