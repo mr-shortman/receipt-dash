@@ -1,6 +1,6 @@
 # 007 eBons: Textzeilen aus einem PDF lesen
 
-Status: Nacharbeit
+Status: zur Prüfung
 Hängt ab von: –
 
 ## Ziel
@@ -87,10 +87,20 @@ Anmerkungen für die Prüfung:
 - `T*` bewegt um den Zeilenabstand (`TL` bzw. `TD`), Standard 0; die Abnahmekriterien prüfen `T*` nicht.
 - Bildströme unter `/Contents` (bei manchen Scanner-PDFs) werden übersprungen, damit ein Scan keine Textzeile liefert.
 
+**Nacharbeit 1**
+
+Die drei Befunde sind behoben. `server/pdf.ts`: `zeilenBilden` merkt die Skalierung `a`/`d` aus `Tm` (`BT` setzt beide
+auf 1 zurück) und wendet sie auf `Td`/`TD` (`tx·a`, `ty·d`), `T*`, `'` und `"` (`lauf·d`) sowie auf Stückgröße
+(`groesse·|a|`) und die `TJ`-Zahlen an; eine `TJ`-Zahl unter -200 trägt ein Merkmal `leerVorher` am folgenden Stück,
+das beim Zusammensetzen mindestens ein Leerzeichen ergibt (Zwei-Leerzeichen-Regel bleibt). `zeichenAusText` liest
+einfache Schriften jetzt als WinAnsi über `TextDecoder("windows-1252")`. `test/pdf.test.ts`: der Sortier-Test nutzt
+`1 0 0 1 … Tm` statt `0.01 …`, dazu die Fälle `[(SUMME) -300 (12,34)]`, `9 0 0 9 … Tm` mit skaliertem `Td` und
+`(\200)` → „€“. `pnpm typecheck` grün, `pnpm test` grün (88 Tests).
+
 ## Prüfung
 
 ### Runde 1 (Claude, 2026-12-19)
 Prüfbefehle: typecheck grün, test 75 bestanden. Die Abnahmekriterien 1 bis 9 sind durch `test/pdf.test.ts` belegt. Drei Fehler bei Eingaben außerhalb der Testfälle:
-- [ ] `server/pdf.ts` `zeilenBilden`, Fall `TJ`: Ein Abstand unter -200 (laut Hintergrund ein Leerzeichen) ergibt nur dann eines, wenn er größer als eine halbe Schriftgröße ist (also unter -500). Die üblichen Wortabstände -250 bis -333 gehen verloren. `[(SUMME) -300 (12,34)] TJ` mit `/F1 9 Tf` liefert heute `SUMME12,34`. Erwartet: `SUMME 12,34`. Behebung: Liegt im `TJ`-Feld eine Zahl unter -200 zwischen zwei Texten, dann steht zwischen diesen Stücken mindestens ein Leerzeichen. Das lässt sich z. B. über ein Merkmal `leerVorher` am folgenden `Stueck` lösen, das `zeilenBilden` beim Zusammensetzen beachtet. Die Zwei-Leerzeichen-Regel ab vier Zeichenbreiten bleibt. Den Fall `[(SUMME) -300 (12,34)]` in `test/pdf.test.ts` aufnehmen.
-- [ ] `server/pdf.ts` `zeilenBilden`, Fall `Tm`: Die Skalierung der Textmatrix wird nicht beachtet. Viele Erzeuger (z. B. cairo) schreiben `/F1 1 Tf 9 0 0 9 x y Tm`, und spätere `Td`/`TD`/`T*`/`TL` stehen dann in skalierten Einheiten. Bei `BT /F1 1 Tf 9 0 0 9 20 700 Tm (Zeile eins) Tj 0 -1.2 Td (Zeile zwei) Tj ET` ergibt das heute `[["Zeile einsZeile zwei"]]`, weil der y-Abstand 1,2 unter der Toleranz 2 liegt. Erwartet: `[["Zeile eins", "Zeile zwei"]]`. Behebung: Die Werte `a` und `d` aus `Tm` merken (Standard 1, `BT` setzt beide auf 1 zurück). `Td`/`TD` verschieben um `tx·a` und `ty·d`, `T*`, `'` und `"` um `lauf·d`. Das `Stueck` erhält als `groesse` den Wert `groesse·|a|`, und `mx` rückt ebenfalls skaliert vor (auch die `TJ`-Zahlen). Den Testfall aufnehmen. Den bestehenden Test „ordnet Zeilen …“ auf `1 0 0 1 125 600 Tm` bzw. `1 0 0 1 85 600 Tm` umstellen: Mit 0.01 hängt er heute davon ab, dass die Skalierung ignoriert wird.
-- [ ] `server/pdf.ts` `zeichenAusText`: Einfache Schriften werden als latin1 gelesen, WinAnsi weicht aber bei 0x80–0x9F davon ab. `(Summe \200 12,34)` liefert heute U+0080 statt „€“, ebenso fehlen „„“ (0x84), „…“ (0x85), „–“ (0x96) usw. Erwartet: `Summe € 12,34`. Behebung: Den Text bei einfachen Schriften mit `new TextDecoder("windows-1252").decode(Buffer.from(text, "latin1"))` umwandeln (in Node eingebaut, keine Abhängigkeit). Den Fall `(\200)` → „€“ als Test aufnehmen.
+- [x] `server/pdf.ts` `zeilenBilden`, Fall `TJ`: Ein Abstand unter -200 (laut Hintergrund ein Leerzeichen) ergibt nur dann eines, wenn er größer als eine halbe Schriftgröße ist (also unter -500). Die üblichen Wortabstände -250 bis -333 gehen verloren. `[(SUMME) -300 (12,34)] TJ` mit `/F1 9 Tf` liefert heute `SUMME12,34`. Erwartet: `SUMME 12,34`. Behebung: Liegt im `TJ`-Feld eine Zahl unter -200 zwischen zwei Texten, dann steht zwischen diesen Stücken mindestens ein Leerzeichen. Das lässt sich z. B. über ein Merkmal `leerVorher` am folgenden `Stueck` lösen, das `zeilenBilden` beim Zusammensetzen beachtet. Die Zwei-Leerzeichen-Regel ab vier Zeichenbreiten bleibt. Den Fall `[(SUMME) -300 (12,34)]` in `test/pdf.test.ts` aufnehmen. — behoben: `leerVorher`-Merkmal am Stück nach einer `TJ`-Zahl unter -200, beim Zusammensetzen mindestens ein Leerzeichen; Testfall aufgenommen.
+- [x] `server/pdf.ts` `zeilenBilden`, Fall `Tm`: Die Skalierung der Textmatrix wird nicht beachtet. Viele Erzeuger (z. B. cairo) schreiben `/F1 1 Tf 9 0 0 9 x y Tm`, und spätere `Td`/`TD`/`T*`/`TL` stehen dann in skalierten Einheiten. Bei `BT /F1 1 Tf 9 0 0 9 20 700 Tm (Zeile eins) Tj 0 -1.2 Td (Zeile zwei) Tj ET` ergibt das heute `[["Zeile einsZeile zwei"]]`, weil der y-Abstand 1,2 unter der Toleranz 2 liegt. Erwartet: `[["Zeile eins", "Zeile zwei"]]`. Behebung: Die Werte `a` und `d` aus `Tm` merken (Standard 1, `BT` setzt beide auf 1 zurück). `Td`/`TD` verschieben um `tx·a` und `ty·d`, `T*`, `'` und `"` um `lauf·d`. Das `Stueck` erhält als `groesse` den Wert `groesse·|a|`, und `mx` rückt ebenfalls skaliert vor (auch die `TJ`-Zahlen). Den Testfall aufnehmen. Den bestehenden Test „ordnet Zeilen …“ auf `1 0 0 1 125 600 Tm` bzw. `1 0 0 1 85 600 Tm` umstellen: Mit 0.01 hängt er heute davon ab, dass die Skalierung ignoriert wird. — behoben: `a`/`d` aus `Tm` gemerkt (`BT` setzt auf 1 zurück) und auf `Td`/`TD`/`T*`/`'`/`"`, Stückgröße (`groesse·|a|`) und `TJ`-Zahlen angewandt; bestehender Test umgestellt, Skalierungsfall neu.
+- [x] `server/pdf.ts` `zeichenAusText`: Einfache Schriften werden als latin1 gelesen, WinAnsi weicht aber bei 0x80–0x9F davon ab. `(Summe \200 12,34)` liefert heute U+0080 statt „€“, ebenso fehlen „„“ (0x84), „…“ (0x85), „–“ (0x96) usw. Erwartet: `Summe € 12,34`. Behebung: Den Text bei einfachen Schriften mit `new TextDecoder("windows-1252").decode(Buffer.from(text, "latin1"))` umwandeln (in Node eingebaut, keine Abhängigkeit). Den Fall `(\200)` → „€“ als Test aufnehmen. — behoben: `zeichenAusText` decodiert einfache Texte über `TextDecoder("windows-1252")`; Testfall `(\200)` → „€“ aufgenommen.

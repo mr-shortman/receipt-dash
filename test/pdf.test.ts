@@ -71,13 +71,20 @@ describe("eBon-Textzeilen aus PDFs", () => {
   it("ordnet Zeilen von oben nach unten und Stücke innerhalb einer Zeile nach x", () => {
     const inhalt =
       "BT /F1 9 Tf 20 700 Td (Zeile eins) Tj 0 -20 Td (Zeile zwei) Tj 0 -20 Td (Zeile drei) Tj ET" +
-      "BT /F1 9 Tf 0.01 0 0 0.01 125 600 Tm (Spaeter) Tj 0.01 0 0 0.01 85 600 Tm (Frueher) Tj ET";
+      "BT /F1 9 Tf 1 0 0 1 125 600 Tm (Spaeter) Tj 1 0 0 1 85 600 Tm (Frueher) Tj ET";
     expect(pdfZeilen(pdfBauen([{ inhalt }]))).toEqual([["Zeile eins", "Zeile zwei", "Zeile drei", "Frueher Spaeter"]]);
+  });
+
+  it("beachtet die Skalierung der Textmatrix", () => {
+    const inhalt = "BT /F1 1 Tf 9 0 0 9 20 700 Tm (Zeile eins) Tj 0 -1.2 Td (Zeile zwei) Tj ET";
+    expect(pdfZeilen(pdfBauen([{ inhalt }]))).toEqual([["Zeile eins", "Zeile zwei"]]);
   });
 
   it("rechnet TJ-Abstände zu Leerzeichen", () => {
     const pdf = pdfBauen([{ inhalt: "BT /F1 9 Tf 20 700 Td [(SUM) -50 (ME) -800 (12,34)] TJ ET" }]);
     expect(pdfZeilen(pdf)).toEqual([["SUMME 12,34"]]);
+    const pdf2 = pdfBauen([{ inhalt: "BT /F1 9 Tf 20 700 Td [(SUMME) -300 (12,34)] TJ ET" }]);
+    expect(pdfZeilen(pdf2)).toEqual([["SUMME 12,34"]]);
   });
 
   it("übersetzt Type0-Hexstrings über die ToUnicode-CMap", () => {
@@ -88,6 +95,11 @@ describe("eBon-Textzeilen aus PDFs", () => {
   it("liest Umlaute in WinAnsi als oktale Zahlen", () => {
     const pdf = pdfBauen([{ inhalt: "BT /F1 9 Tf 20 700 Td (K\\344se) Tj ET" }]);
     expect(pdfZeilen(pdf)).toEqual([["Käse"]]);
+  });
+
+  it("liest WinAnsi-Zeichen ab 0x80 als cp1252", () => {
+    const pdf = pdfBauen([{ inhalt: "BT /F1 9 Tf 20 700 Td (Summe \\200 12,34) Tj ET" }]);
+    expect(pdfZeilen(pdf)).toEqual([["Summe € 12,34"]]);
   });
 
   it("gibt je Seite ein Feld in Seitenreihenfolge", () => {

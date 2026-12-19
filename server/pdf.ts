@@ -342,9 +342,12 @@ function literalLesen(text: string, start: number): [string, number] {
   return [aus, i];
 }
 
-/** Ein Textstück entschlüsseln: Type0-Schriften über die CMap (2-Byte-Codes), einfache als latin1 */
+/** WinAnsi weicht bei 0x80–0x9F von latin1 ab (etwa € an 0x80); cp1252 ist in Node eingebaut */
+const windowsAnsi = new TextDecoder("windows-1252");
+
+/** Ein Textstück entschlüsseln: Type0-Schriften über die CMap (2-Byte-Codes), einfache als WinAnsi */
 function zeichenAusText(text: string, schrift: Schrift | null): string {
-  if (!schrift?.type0) return text;
+  if (!schrift?.type0) return windowsAnsi.decode(Buffer.from(text, "latin1"));
   if (!schrift.cmap) return "";
   let aus = "";
   for (let i = 0; i + 1 < text.length; i += 2) {
@@ -358,6 +361,7 @@ interface Stueck {
   y: number;
   text: string;
   groesse: number;
+  leerVorher?: boolean; // im TJ steht vor dem Stück ein Abstand unter -200: mindestens ein Leerzeichen
 }
 
 /** Aus den Stromzeichen die Textzeilen bilden: gleiches y (Toleranz 2) zusammen, oben nach unten, links nach rechts */
@@ -366,13 +370,15 @@ function zeilenBilden(zeichen: Zeichen[], schriften: Map<string, Schrift>): stri
   let schrift: Schrift | null = null;
   let groesse = 0;
   let lauf = 0; // Zeilenabstand
+  let skalaX = 1, skalaY = 1; // Skalierung aus Tm, BT setzt zurück
   let x = 0, y = 0; // Zeilenanfang
   let mx = 0, my = 0; // aktuelle Textposition
-  const zeige = (text: string) => {
+  const zeige = (text: string, leerVorher = false) => {
     const gezeichnet = zeichenAusText(text, schrift);
     const rand = gezeichnet.trim();
-    if (rand) stuecke.push({ x: mx, y: my, text: rand, groesse });
-    mx += gezeichnet.length * groesse * 0.5;
+    const groesseSkaliert = groesse * Math.abs(skalaX);
+    if (rand) stuecke.push({ x: mx, y: my, text: rand, groesse: groesseSkaliert, leerVorher });
+    mx += gezeichnet.length * groesseSkaliert * 0.5;
   };
   let operate: Zeichen[] = [];
   for (const z of zeichen) {
@@ -381,22 +387,29 @@ function zeilenBilden(zeichen: Zeichen[], schriften: Map<string, Schrift>): stri
     switch (z.wert) {
       case "Td":
       case "TD": {
-        x += zahlen[0] ?? 0;
-        y += zahlen[1] ?? 0;
+        x += (zahlen[0] ?? 0) * skalaX;
+        y += (zahlen[1] ?? 0) * skalaY;
         mx = x;
         my = y;
         if (z.wert === "TD" && zahlen[1] != null) lauf = zahlen[1];
         break;
       }
       case "Tm": {
+        skalaX = zahlen[0] ?? skalaX;
+        skalaY = zahlen[3] ?? skalaY;
         x = zahlen[4] ?? x;
         y = zahlen[5] ?? y;
         mx = x;
         my = y;
         break;
       }
+      case "BT": {
+        skalaX = 1;
+        skalaY = 1;
+        break;
+      }
       case "T*": {
-        y -= lauf;
+        y -= lauf * skalaY;
         mx = x;
         my = y;
         break;
@@ -418,16 +431,23 @@ function zeilenBilden(zeichen: Zeichen[], schriften: Map<string, Schrift>): stri
       }
       case "TJ": {
         const feld = operate.find((o) => o.art === "feld");
-        if (feld && feld.art === "feld")
+        if (feld && feld.art === "feld") {
+          let leer = false;
           for (const w of feld.werte) {
-            if (w.art === "text") zeige(w.wert);
-            else if (w.art === "zahl") mx -= (w.wert / 1000) * groesse;
+            if (w.art === "text") {
+              zeige(w.wert, leer);
+              leer = false;
+            } else if (w.art === "zahl") {
+              mx -= (w.wert / 1000) * groesse * Math.abs(skalaX);
+              if (w.wert < -200) leer = true; // sichtbarer Abstand: mindestens ein Leerzeichen
+            }
           }
+        }
         break;
       }
       case "'":
       case '"': {
-        y -= lauf;
+        y -= lauf * skalaY;
         mx = x;
         my = y;
         const text = operate.findLast((o) => o.art === "text");
@@ -454,7 +474,7 @@ function zeilenBilden(zeichen: Zeichen[], schriften: Map<string, Schrift>): stri
       if (aus && !Number.isNaN(ende)) {
         const luecke = s.x - ende;
         if (luecke >= 4 * breite) aus += "  ";
-        else if (luecke > breite) aus += " ";
+        else if (luecke > breite || s.leerVorher) aus += " ";
       }
       aus += s.text;
       ende = s.x + s.text.length * s.groesse * 0.5;
