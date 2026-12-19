@@ -1,6 +1,6 @@
 # 007 eBons: Textzeilen aus einem PDF lesen
 
-Status: zur Prüfung
+Status: fertig
 Hängt ab von: –
 
 ## Ziel
@@ -33,16 +33,16 @@ Abhängigkeit. Das ist der erste von vier Schritten für digitale Bons (SPEC.md 
 
 ## Abnahmekriterien
 
-- [ ] PDF mit Helvetica/WinAnsi, unkomprimiert: `BT /F1 9 Tf 20 700 Td (BIO VOLLMILCH) Tj 140 0 Td (1,19 B) Tj ET` →
+- [x] PDF mit Helvetica/WinAnsi, unkomprimiert: `BT /F1 9 Tf 20 700 Td (BIO VOLLMILCH) Tj 140 0 Td (1,19 B) Tj ET` →
       `[["BIO VOLLMILCH  1,19 B"]]` (zwei Leerzeichen wegen des großen Abstands)
-- [ ] Derselbe Inhaltsstrom mit `/Filter /FlateDecode` (im Test mit `deflateSync` gepackt) ergibt dasselbe
-- [ ] Drei Zeilen mit fallendem y kommen von oben nach unten; zwei Stücke derselben Zeile in umgekehrter Reihenfolge im Strom kommen nach x sortiert
-- [ ] `TJ` mit `[(SUM) -50 (ME) -800 (12,34)]` → `SUMME 12,34`
-- [ ] Type0-Schrift mit `/ToUnicode`-CMap (bfchar und bfrange) und Hex-Strings `<00100011>` wird richtig übersetzt, auch „ä“, „ß“, „€“
-- [ ] Umlaute in WinAnsi (`(K\344se)`, oktal) → „Käse“
-- [ ] Zwei Seiten → zwei Felder in Seitenreihenfolge
-- [ ] Ein gescanntes PDF aus `example-receipts/` (nur Bild) → `[[]]` oder `[]`, kein Fehler; `pdfSeiten` bleibt unverändert
-- [ ] `pnpm typecheck` und `pnpm test` grün
+- [x] Derselbe Inhaltsstrom mit `/Filter /FlateDecode` (im Test mit `deflateSync` gepackt) ergibt dasselbe
+- [x] Drei Zeilen mit fallendem y kommen von oben nach unten; zwei Stücke derselben Zeile in umgekehrter Reihenfolge im Strom kommen nach x sortiert
+- [x] `TJ` mit `[(SUM) -50 (ME) -800 (12,34)]` → `SUMME 12,34`
+- [x] Type0-Schrift mit `/ToUnicode`-CMap (bfchar und bfrange) und Hex-Strings `<00100011>` wird richtig übersetzt, auch „ä“, „ß“, „€“
+- [x] Umlaute in WinAnsi (`(K\344se)`, oktal) → „Käse“
+- [x] Zwei Seiten → zwei Felder in Seitenreihenfolge
+- [x] Ein gescanntes PDF aus `example-receipts/` (nur Bild) → `[[]]` oder `[]`, kein Fehler; `pdfSeiten` bleibt unverändert
+- [x] `pnpm typecheck` und `pnpm test` grün
 
 ## Prüfbefehle
 
@@ -115,3 +115,6 @@ Prüfbefehle: typecheck grün, test 75 bestanden. Die Abnahmekriterien 1 bis 9 s
 ### Runde 2 (Claude, 2026-12-19)
 Prüfbefehle: typecheck grün, test 88 bestanden. Die drei Befunde aus Runde 1 sind behoben und durch Tests belegt. Ein neuer Fehler:
 - [x] `server/pdf.ts:394` `zeilenBilden`, Fall `TD`: Laut PDF-Spezifikation setzt `tx ty TD` den Zeilenabstand auf `-ty`. Heute steht dort `lauf = zahlen[1]`, also das falsche Vorzeichen, und ein folgendes `T*`, `'` oder `"` springt nach oben statt nach unten. `BT /F1 9 Tf 20 700 Td (Eins) Tj 0 -12 TD (Zwei) Tj T* (Drei) Tj ET` liefert heute `[["EinsDrei", "Zwei"]]`. Erwartet: `[["Eins", "Zwei", "Drei"]]`. Behebung: `lauf = -zahlen[1]`. Diesen Fall als Test in `test/pdf.test.ts` aufnehmen, dazu einen mit `TL`: `BT /F1 9 Tf 12 TL 20 700 Td (Eins) Tj T* (Zwei) Tj (Drei) ' ET` → `[["Eins", "Zwei", "Drei"]]`. — behoben: `TD` setzt `lauf = -zahlen[1]`; beide Fälle als Test „TD setzt den Zeilenabstand auf -ty, T* springt nach unten" aufgenommen.
+
+### Runde 3 (Claude, 2026-12-19)
+Prüfbefehle: typecheck grün, test 89 bestanden. Der Befund aus Runde 2 ist behoben (`lauf = -zahlen[1]`) und durch beide Testfälle belegt. Keine neuen Befunde.
