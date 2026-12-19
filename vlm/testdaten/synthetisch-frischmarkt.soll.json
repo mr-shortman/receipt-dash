@@ -1,0 +1,27 @@
+{
+  "quelle": "synthetisch",
+  "kette": "Frischmarkt Krause",
+  "markt": "FRISCHMARKT KRAUSE",
+  "adresse": "Hauptstr. 12, 04109 Leipzig",
+  "datum": "2026-12-18",
+  "uhrzeit": "17:42",
+  "zahlart": "karte",
+  "summe": "14,85",
+  "positionen": [
+    { "text": "BIO VOLLM. 3,8% 1L", "preis": "1,39", "mwst": "A", "art": "artikel" },
+    { "text": "JA! H-MILCH 1,5% 1L", "preis": "0,99", "mwst": "A", "art": "artikel" },
+    { "text": "BANANEN CHIQ.", "preis": "1,72", "mwst": "A", "art": "artikel", "menge": 1.152, "einheit": "kg", "einzelpreis": "1,49" },
+    { "text": "GOUDA JUNG SCHEIBEN 400G", "preis": "2,79", "mwst": "A", "art": "artikel" },
+    { "text": "VOLLKORNTOAST 500G", "preis": "1,29", "mwst": "A", "art": "artikel" },
+    { "text": "COCA COLA ZERO 1,5L", "preis": "1,49", "mwst": "B", "art": "artikel" },
+    { "text": "PFAND 0,25", "preis": "0,25", "mwst": "B", "art": "pfand" },
+    { "text": "TOMATEN RISPEN 500G", "preis": "1,99", "mwst": "A", "art": "artikel" },
+    { "text": "RABATT 20%", "preis": "-0,40", "mwst": "A", "art": "rabatt" },
+    { "text": "SPUELI ZITRONE 500ML", "preis": "0,95", "mwst": "B", "art": "artikel" },
+    { "text": "BUTTER DT. MARKEN 250G", "preis": "2,39", "mwst": "A", "art": "artikel" }
+  ],
+  "mwst_tabelle": [
+    { "kennzeichen": "A", "satz": "7", "netto": "11,36", "steuer": "0,80", "brutto": "12,16" },
+    { "kennzeichen": "B", "satz": "19", "netto": "2,26", "steuer": "0,43", "brutto": "2,69" }
+  ]
+}

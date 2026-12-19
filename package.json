@@ -1,0 +1,36 @@
+{
+  "name": "receipt-dash",
+  "private": true,
+  "type": "module",
+  "description": "Kassenbons fotografieren, lokal lesen lassen, Ausgaben und Preise auswerten",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/main.ts --dev",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "eval": "node --disable-warning=ExperimentalWarning eval/eval.ts",
+    "vlm": "vlm/start-vlm.sh"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "heic-decode": "^2.1.0",
+    "hono": "^5.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

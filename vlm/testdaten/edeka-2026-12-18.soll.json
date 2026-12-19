@@ -1,0 +1,28 @@
+{
+  "quelle": "echt",
+  "kette": "Edeka",
+  "markt": "EDEKA SB-Warenhausg. Südbayern mbH",
+  "adresse": "Hanauerstr. 68, 80993 München",
+  "datum": "2026-12-18",
+  "uhrzeit": "14:42",
+  "zahlart": "bar",
+  "summe": "19,99",
+  "posten": 11,
+  "positionen": [
+    { "text": "G&G XXL Hamb.Buns", "preis": "0,99", "mwst": "A", "art": "artikel" },
+    { "text": "Rüg.Veg.Kn.Bleu", "preis": "3,29", "mwst": "A", "art": "artikel" },
+    { "text": "E.Gen.Herz.Kartof.", "preis": "1,39", "mwst": "A", "art": "artikel" },
+    { "text": "Herz.Brioche Bun", "preis": "1,69", "mwst": "A", "art": "artikel" },
+    { "text": "Beleg Frischfleisch + Geflüg", "preis": "6,01", "mwst": "A", "art": "artikel", "hinweis": "Kennzeichen nicht gedruckt, Gruppe A aus der MwSt-Tabelle" },
+    { "text": "G&G Mozzarella", "preis": "1,79", "mwst": "A", "art": "artikel" },
+    { "text": "Almdudler 0,35l", "preis": "1,15", "mwst": "B", "art": "artikel" },
+    { "text": "Pfand", "preis": "0,15", "mwst": "B", "art": "pfand" },
+    { "text": "Club-Mate 0,5l", "preis": "1,09", "mwst": "B", "art": "artikel" },
+    { "text": "Pfand", "preis": "0,15", "mwst": "B", "art": "pfand" },
+    { "text": "Herz.Rösti Krok.", "preis": "2,29", "mwst": "A", "art": "artikel" }
+  ],
+  "mwst_tabelle": [
+    { "kennzeichen": "A", "satz": "7", "netto": "16,31", "steuer": "1,14", "brutto": "17,45" },
+    { "kennzeichen": "B", "satz": "19", "netto": "2,13", "steuer": "0,41", "brutto": "2,54" }
+  ]
+}

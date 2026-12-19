@@ -1,0 +1,63 @@
+{
+  "gesamt": {
+    "datum": "2026-12-19T10:19:37.545Z",
+    "promptVersion": "2026-12-19.3",
+    "modell": "/home/linus/models/Qwen3-VL-2B-Instruct-GGUF/Qwen3VL-2B-Instruct-Q8_0.gguf",
+    "bons": 3,
+    "Summe stimmt": "100.0 %",
+    "ohne Prüfung": "100.0 %",
+    "Positionen richtig (Betrag und Art)": "100.0 %",
+    "Beträge richtig": "100.0 %",
+    "MwSt-Tabelle stimmt": "100.0 %",
+    "Zeichenfehlerrate": "0.4 %",
+    "Datum richtig": "100.0 %",
+    "Markt richtig": "100.0 %",
+    "Zeit je Bon": "8.9 s",
+    "VRAM Spitze": "2443 MiB (vorher 2443 MiB)",
+    "Ziel v1": "Summe ohne Prüfung ≥ 90 %, Beträge ≥ 98 %"
+  },
+  "bons": [
+    {
+      "bon": "edeka-2026-12-17",
+      "summe": true,
+      "ohne Prüfung": true,
+      "positionen": "13/13",
+      "beträge": "13/13",
+      "mwst": true,
+      "cer": 0,
+      "datum": true,
+      "kette": "Edeka",
+      "versuch": 1,
+      "aufrufe": 3,
+      "zeit s": 9.9
+    },
+    {
+      "bon": "edeka-2026-12-18",
+      "summe": true,
+      "ohne Prüfung": true,
+      "positionen": "11/11",
+      "beträge": "11/11",
+      "mwst": true,
+      "cer": 0.012,
+      "datum": true,
+      "kette": "Edeka",
+      "versuch": 1,
+      "aufrufe": 4,
+      "zeit s": 11
+    },
+    {
+      "bon": "synthetisch-frischmarkt",
+      "summe": true,
+      "ohne Prüfung": true,
+      "positionen": "11/11",
+      "beträge": "11/11",
+      "mwst": true,
+      "cer": 0,
+      "datum": true,
+      "kette": "Frischmarkt Krause",
+      "versuch": 1,
+      "aufrufe": 1,
+      "zeit s": 5.8
+    }
+  ]
+}

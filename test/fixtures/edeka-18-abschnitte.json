@@ -1,0 +1,225 @@
+{
+ "quelle": "Rohantwort Qwen3-VL-2B Q8_0 vom 19.12.2026, Versuch 1 (abschnitte)",
+ "teile": [
+  {
+   "oben": 0.032,
+   "unten": 0.483,
+   "daten": {
+    "positionen": [
+     {
+      "text": "G&G XXL Hamb.Buns",
+      "preis": "0,99",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 1
+     },
+     {
+      "text": "Rüg.Veg.Kn.Bleu",
+      "preis": "3,29",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 1
+     },
+     {
+      "text": "E.Gen.Herz.Kartof.",
+      "preis": "1,39",
+      "art": "artikel",
+      "mwst": "AW",
+      "y": 1
+     },
+     {
+      "text": "Herz.Brioche Bun",
+      "preis": "1,69",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 1
+     },
+     {
+      "text": "Beleg Frischfleisch + Geflüg",
+      "preis": "6,01",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 1
+     },
+     {
+      "text": "G&G Mozzarella",
+      "preis": "1,79",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 1
+     },
+     {
+      "text": "Almdudler 0,351",
+      "preis": "1,15",
+      "art": "artikel",
+      "mwst": "B",
+      "y": 1
+     },
+     {
+      "text": "pfand",
+      "preis": "0,15",
+      "art": "pfand",
+      "mwst": "B",
+      "y": 1
+     },
+     {
+      "text": "Club-Mate 0,51",
+      "preis": "1,09",
+      "art": "artikel",
+      "mwst": "B",
+      "y": 1
+     },
+     {
+      "text": "pfand",
+      "preis": "0,15",
+      "art": "pfand",
+      "mwst": "B",
+      "y": 1
+     },
+     {
+      "text": "Herz.Rösti Krok.",
+      "preis": "2,29",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 1
+     },
+     {
+      "text": "Posten: 11",
+      "preis": "0,00",
+      "art": "artikel",
+      "mwst": "0",
+      "y": 1
+     }
+    ],
+    "summe": "19,99",
+    "posten": "11",
+    "mwst_tabelle": [
+     {
+      "kennzeichen": "A",
+      "satz": "0,9",
+      "brutto": "0,99"
+     },
+     {
+      "kennzeichen": "A",
+      "satz": "3,2",
+      "brutto": "3,29"
+     },
+     {
+      "kennzeichen": "AW",
+      "satz": "1,3",
+      "brutto": "1,39"
+     },
+     {
+      "kennzeichen": "A",
+      "satz": "1,6",
+      "brutto": "1,69"
+     },
+     {
+      "kennzeichen": "A",
+      "satz": "6,0",
+      "brutto": "6,01"
+     },
+     {
+      "kennzeichen": "A",
+      "satz": "1,7",
+      "brutto": "1,79"
+     },
+     {
+      "kennzeichen": "B",
+      "satz": "1,1",
+      "brutto": "1,15"
+     },
+     {
+      "kennzeichen": "B",
+      "satz": "0,1",
+      "brutto": "0,15"
+     },
+     {
+      "kennzeichen": "B",
+      "satz": "1,0",
+      "brutto": "1,09"
+     },
+     {
+      "kennzeichen": "B",
+      "satz": "0,1",
+      "brutto": "0,15"
+     },
+     {
+      "kennzeichen": "A",
+      "satz": "2,2",
+      "brutto": "2,29"
+     }
+    ]
+   }
+  },
+  {
+   "oben": 0.4155,
+   "unten": 0.8665,
+   "daten": {
+    "positionen": [
+     {
+      "text": "Bar",
+      "preis": "50,00",
+      "art": "artikel",
+      "mwst": "0",
+      "y": 0
+     },
+     {
+      "text": "Rückgeld",
+      "preis": "-30,01",
+      "art": "artikel",
+      "mwst": "0",
+      "y": 0
+     }
+    ],
+    "mwst_tabelle": [
+     {
+      "kennzeichen": "A",
+      "satz": "7",
+      "brutto": "16,31",
+      "steuer": "1,14"
+     },
+     {
+      "kennzeichen": "B",
+      "satz": "19",
+      "brutto": "2,13",
+      "steuer": "0,41"
+     }
+    ]
+   }
+  },
+  {
+   "oben": 0.53,
+   "unten": 0.981,
+   "daten": {
+    "positionen": [
+     {
+      "text": "Für Ihren Einkauf von 19,69 Euro auf rabattfähige Artikel hätten Sie 9 PAYBACK °P erhalten!",
+      "preis": "19,69",
+      "art": "rabatt",
+      "mwst": "19,69",
+      "y": 0
+     },
+     {
+      "text": "Position nicht rabattberechtigt",
+      "preis": "0,00",
+      "art": "pfand",
+      "mwst": "0,00",
+      "y": 0
+     }
+    ],
+    "summe": "19,69",
+    "posten": "Posten: n",
+    "mwst_tabelle": [
+     {
+      "kennzeichen": "DE 812758864",
+      "satz": "19,6",
+      "brutto": "19,69",
+      "netto": "19,69",
+      "steuer": "19,69"
+     }
+    ]
+   }
+  }
+ ]
+}

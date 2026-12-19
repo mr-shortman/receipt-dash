@@ -1,0 +1,29 @@
+{
+  "quelle": "echt",
+  "kette": "Edeka",
+  "markt": "EDEKA SB-Warenhausg. Südbayern mbH",
+  "adresse": "Hanauerstr. 68, 80993 München",
+  "datum": "2026-12-17",
+  "uhrzeit": "09:57",
+  "zahlart": "bar",
+  "summe": "47,94",
+  "posten": 16,
+  "positionen": [
+    { "text": "Gust.Pizza", "preis": "4,99", "mwst": "A", "art": "artikel" },
+    { "text": "SL Mandarinen", "preis": "3,49", "mwst": "A", "art": "artikel" },
+    { "text": "EGEN Mandarinen", "preis": "3,49", "mwst": "A", "art": "artikel" },
+    { "text": "Rosenm.Pizzam", "preis": "3,18", "mwst": "A", "art": "artikel", "menge": 2, "einzelpreis": "1,59" },
+    { "text": "Kluth Nusskernm.", "preis": "5,99", "mwst": "A", "art": "artikel" },
+    { "text": "Oetk.Vit.Knusper", "preis": "4,99", "mwst": "A", "art": "artikel" },
+    { "text": "Bio Zwerg.Papucc.", "preis": "2,39", "mwst": "A", "art": "artikel" },
+    { "text": "Bio E.Hu.Hahn Eier", "preis": "3,29", "mwst": "A", "art": "artikel" },
+    { "text": "Herz.veg.Rei.Schm.", "preis": "0,99", "mwst": "A", "art": "artikel" },
+    { "text": "Goldst.Mozzar", "preis": "5,37", "mwst": "A", "art": "artikel", "menge": 3, "einzelpreis": "1,79" },
+    { "text": "Settele Spätzle", "preis": "2,49", "mwst": "A", "art": "artikel" },
+    { "text": "Rüg.V.Fischstäb.", "preis": "3,29", "mwst": "A", "art": "artikel" },
+    { "text": "Rana Ravioli", "preis": "3,99", "mwst": "A", "art": "artikel" }
+  ],
+  "mwst_tabelle": [
+    { "kennzeichen": "A", "satz": "7", "netto": "44,80", "steuer": "3,14", "brutto": "47,94" }
+  ]
+}

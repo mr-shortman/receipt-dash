@@ -1,0 +1,117 @@
+{
+ "quelle": "Rohantwort Qwen3-VL-2B Q8_0 vom 19.12.2026, Versuch 1 (ganz)",
+ "teile": [
+  {
+   "oben": 0.016,
+   "unten": 0.699,
+   "daten": {
+    "markt": "FRISCHMARKT KRAUSE",
+    "datum": "18.12.2026",
+    "positionen": [
+     {
+      "text": "BIO VOLLM. 3,8% 1L",
+      "preis": "1,39",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 1
+     },
+     {
+      "text": "JA! H-MILCH 1,5% 1L",
+      "preis": "0,99",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 2
+     },
+     {
+      "text": "BANANEN CHIQ.",
+      "preis": "1,72",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 3
+     },
+     {
+      "text": "1,152 kg x 1,49 EUR/kg",
+      "preis": "1,72",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 4
+     },
+     {
+      "text": "GOU DA JUNG SCHEIBEN 400G",
+      "preis": "2,79",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 5
+     },
+     {
+      "text": "VOLLKORNTOAST 500G",
+      "preis": "1,29",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 6
+     },
+     {
+      "text": "COCA COLA ZERO 1,5L",
+      "preis": "1,49",
+      "art": "artikel",
+      "mwst": "B",
+      "y": 7
+     },
+     {
+      "text": "PFAND 0,25",
+      "preis": "0,25",
+      "art": "artikel",
+      "mwst": "B",
+      "y": 8
+     },
+     {
+      "text": "TOMATEN RISPEN 500G",
+      "preis": "1,99",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 9
+     },
+     {
+      "text": "RABATT 20%",
+      "preis": "-0,40",
+      "art": "rabatt",
+      "mwst": "A",
+      "y": 10
+     },
+     {
+      "text": "SPUELI ZITRONE 500ML",
+      "preis": "0,95",
+      "art": "artikel",
+      "mwst": "B",
+      "y": 11
+     },
+     {
+      "text": "BUTTER DT. MARKEN 250G",
+      "preis": "2,39",
+      "art": "artikel",
+      "mwst": "A",
+      "y": 12
+     }
+    ],
+    "summe": "14,85",
+    "zahlart": "EC-Karte",
+    "mwst_tabelle": [
+     {
+      "kennzeichen": "A",
+      "satz": "7",
+      "brutto": "12,16",
+      "netto": "11,36",
+      "steuer": "0,80"
+     },
+     {
+      "kennzeichen": "B",
+      "satz": "19",
+      "brutto": "2,69",
+      "netto": "2,26",
+      "steuer": "0,43"
+     }
+    ]
+   }
+  }
+ ]
+}

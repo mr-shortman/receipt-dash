@@ -1,0 +1,172 @@
+{
+ "quelle": "Rohantwort Qwen3-VL-2B Q8_0 vom 19.12.2026, Versuch 1 (abschnitte)",
+ "teile": [
+  {
+   "oben": 0.0165,
+   "unten": 0.5925,
+   "daten": {
+    "markt": "EDEKA",
+    "positionen": [
+     {
+      "text": "Gust.Pizza",
+      "preis": "4,99",
+      "art": "artikel"
+     },
+     {
+      "text": "SL Mandarinen",
+      "preis": "3,49",
+      "art": "artikel"
+     },
+     {
+      "text": "EGEN Mandarinen",
+      "preis": "3,49",
+      "art": "artikel"
+     },
+     {
+      "text": "Rosenm.Pizzam 1,59 € x 2",
+      "preis": "3,18",
+      "art": "artikel"
+     },
+     {
+      "text": "Kluth Nusskernm.",
+      "preis": "5,99",
+      "art": "artikel"
+     },
+     {
+      "text": "Oetk.Vit.Knusper",
+      "preis": "4,99",
+      "art": "artikel"
+     },
+     {
+      "text": "Bio Zwerg.Papucc.",
+      "preis": "2,39",
+      "art": "artikel"
+     },
+     {
+      "text": "Bio E.Hu.Hahn Eier",
+      "preis": "3,29",
+      "art": "artikel"
+     },
+     {
+      "text": "Herz.veg.Rei.Schm.",
+      "preis": "0,99",
+      "art": "artikel"
+     },
+     {
+      "text": "Goldst.Mozzar 1,79 € x 3",
+      "preis": "5,37",
+      "art": "artikel"
+     },
+     {
+      "text": "Settele Spätzle",
+      "preis": "2,49",
+      "art": "artikel"
+     },
+     {
+      "text": "Rüg.V.Fischstäb.",
+      "preis": "3,29",
+      "art": "artikel"
+     },
+     {
+      "text": "Rana Ravioli",
+      "preis": "3,99",
+      "art": "artikel"
+     }
+    ],
+    "summe": "47,94",
+    "posten": "16",
+    "mwst_tabelle": [
+     {
+      "kennzeichen": "A",
+      "satz": "7",
+      "brutto": "44,80",
+      "netto": "44,80",
+      "steuer": "3,14"
+     },
+     {
+      "kennzeichen": "A",
+      "satz": "7",
+      "brutto": "44,80",
+      "netto": "44,80",
+      "steuer": "3,14"
+     },
+     {
+      "kennzeichen": "A",
+      "satz": "7",
+      "brutto": "44,80",
+      "netto": "44,80",
+      "steuer": "3,14"
+     }
+    ]
+   }
+  },
+  {
+   "oben": 0.411,
+   "unten": 0.987,
+   "daten": {
+    "positionen": [
+     {
+      "text": "Goldst.Mozzar 1,79 € X",
+      "preis": "1,79",
+      "art": "artikel",
+      "mwst": "1,79"
+     },
+     {
+      "text": "Settele Spätzle",
+      "preis": "2,49",
+      "art": "artikel",
+      "mwst": "2,49"
+     },
+     {
+      "text": "Rüg.V.Fischstäb.",
+      "preis": "3,29",
+      "art": "artikel",
+      "mwst": "3,29"
+     },
+     {
+      "text": "Rana Ravioli",
+      "preis": "3,99",
+      "art": "artikel",
+      "mwst": "3,99"
+     },
+     {
+      "text": "Posten: 16",
+      "preis": "16,00",
+      "art": "artikel",
+      "mwst": "16,00"
+     },
+     {
+      "text": "SUMME",
+      "preis": "47,94",
+      "art": "artikel",
+      "mwst": "47,94"
+     }
+    ],
+    "posten": "16",
+    "mwst_tabelle": [
+     {
+      "kennzeichen": "NETTO",
+      "satz": "44,8",
+      "brutto": "44,80",
+      "netto": "44,80",
+      "steuer": "44,80"
+     },
+     {
+      "kennzeichen": "MwSt",
+      "satz": "3,1",
+      "brutto": "3,14",
+      "netto": "3,14",
+      "steuer": "3,14"
+     },
+     {
+      "kennzeichen": "UMSATZ",
+      "satz": "47,9",
+      "brutto": "47,94",
+      "netto": "47,94",
+      "steuer": "47,94"
+     }
+    ]
+   }
+  }
+ ]
+}

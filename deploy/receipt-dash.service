@@ -1,0 +1,18 @@
+# receipt-dash als systemd-Dienst. Pfade und Benutzer anpassen, dann:
+#   sudo cp deploy/receipt-dash.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now receipt-dash
+[Unit]
+Description=receipt-dash (Kassenbons, Dashboard)
+After=network-online.target receipt-dash-vlm.service
+Wants=receipt-dash-vlm.service
+
+[Service]
+User=receipt-dash
+WorkingDirectory=/opt/receipt-dash
+EnvironmentFile=-/opt/receipt-dash/.env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server/main.ts
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

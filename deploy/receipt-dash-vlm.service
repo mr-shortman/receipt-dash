@@ -1,0 +1,19 @@
+# Qwen3-VL-2B über llama-server als eigener Dienst. Die App spricht nur die OpenAI-API (VLM_URL).
+# Auf der GTX 1060 (Pascal, sm_61): llama.cpp mit CUDA 12.x und -DCMAKE_CUDA_ARCHITECTURES=61 bauen (CUDA 13 kann Pascal nicht)
+# oder mit dem Vulkan-Backend. VLM_PROFIL=q4-gpu, wenn die CPU für den Bild-Encoder zu schwach ist (SPEC.md Abschnitt 9).
+[Unit]
+Description=receipt-dash Erkennungsmodell (llama-server, Qwen3-VL-2B)
+After=network.target
+
+[Service]
+User=receipt-dash
+WorkingDirectory=/opt/receipt-dash
+Environment=VLM_PROFIL=q8-cpuproj
+Environment=VLM_MODELLE=/opt/models/Qwen3-VL-2B-Instruct-GGUF
+Environment=LLAMA_SERVER=/opt/llama.cpp/build/bin/llama-server
+ExecStart=/opt/receipt-dash/vlm/start-vlm.sh
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
