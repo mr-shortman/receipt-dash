@@ -14,5 +14,13 @@
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
-  "shortcuts": [{ "name": "Bon fotografieren", "url": "/erfassen" }]
+  "shortcuts": [{ "name": "Bon fotografieren", "url": "/erfassen" }],
+  "share_target": {
+    "action": "/api/teilen",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [{ "name": "datei", "accept": ["image/*", "application/pdf", ".heic", ".pdf"] }]
+    }
+  }
 }

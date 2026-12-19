@@ -1,6 +1,6 @@
 # 006 Bilder und PDFs per Teilen-Menü an die App schicken
 
-Status: offen
+Status: zur Prüfung
 Hängt ab von: –
 
 ## Ziel
@@ -58,7 +58,35 @@ node -e 'JSON.parse(require("fs").readFileSync("public/manifest.webmanifest","ut
 
 ## Bericht
 
-(schreibt der Umsetzer)
+Umgesetzt am 20.12.2026 auf `aufgabe/006` (von `origin/develop`). `pnpm typecheck` und `pnpm test` grün (71 Tests, 4 neue).
+
+**Was gemacht wurde**
+
+- `server/api.ts`: Der Rumpf von `POST /bons/fotos` ist jetzt `dateienAufnehmen(dateien, { bonId, offen, einBon })` (PDF je Seite,
+  `einBon`-Verkettung, `abschliessen`); der Route-Rumpf liest nur noch die Felder und ruft die Funktion auf, Verhalten unverändert.
+  `UploadErgebnis` als Modul-Interface neu definiert. `POST /api/teilen` nimmt Feld `datei` (auch mehrfach), je Datei ein eigener
+  Bon (`einBon` aus, `quelle: "upload"` über dieselbe Funktion), `303` auf `/bons`; ohne Datei `303` auf `/erfassen`.
+- `public/manifest.webmanifest`: `share_target` wie in der Aufgabe (`action: "/api/teilen"`, POST, multipart, Feld `datei`).
+- `public/sw.js`: nur `CACHE` auf `receipt-dash-v3`.
+- `web/ansichten/Bons.tsx`: `fehler` aus der Adresse wird als `meldung kritisch` (wie die vorhandene `meldung`, mit Warnungs-Symbol)
+  oben angezeigt; der Knopf „Ausblenden“ entfernt den Parameter per `setzen({ fehler: null })`. `fehler` zählt nicht als Filter-Chip.
+- `test/api.test.ts`: vier neue Fälle — zwei JPEGs → 303 `/bons` und zwei Bons in der Warteschlange; Datei mit `type: ""` und
+  JPEG-Inhalt wird angenommen; PDF ohne Seitenbild → 303 `/bons?fehler=…`; ohne Datei → 303 `/erfassen`.
+
+**Entscheidungen**
+
+- `/api/teilen` fängt alle Fehler und leitet mit der Meldung weiter (JSON-500 nach dem Teilen wäre für den Nutzer sinnlos);
+  unerwartete Fehler werden per `console.error` festgehalten, wie im `onError`-Handler.
+- `fehler` steht in der Adresse auch bei der `/api/bons`-Abfrage der Ansicht dran; die API ignoriert unbekannte Parameter.
+
+**Abnahmekriterien**
+
+- [x] `POST /api/teilen` mit zwei JPEGs → 303, `Location: /bons`, zwei neue Bons (Test)
+- [x] Datei mit `type: ""`, aber JPEG-Inhalt, wird angenommen (Test)
+- [x] ohne Datei → 303 auf `/erfassen` (Test)
+- [x] vorhandene Tests zu `/api/bons/fotos` unverändert grün
+- [x] `manifest.webmanifest` gültiges JSON, `share_target.action === "/api/teilen"` (Prüfbefehl ausgeführt)
+- [x] `pnpm typecheck` und `pnpm test` grün
 
 ## Prüfung
 
