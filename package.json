@@ -13,6 +13,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p .",
     "eval": "node --disable-warning=ExperimentalWarning eval/eval.ts",
+    "demo": "node --disable-warning=ExperimentalWarning eval/demo-daten.ts --daten demo --neu",
     "sicherung": "node --disable-warning=ExperimentalWarning skripte/sicherung.ts",
     "vlm": "vlm/start-vlm.sh"
   },

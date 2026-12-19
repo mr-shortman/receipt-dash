@@ -29,6 +29,19 @@ Bons an und liest sie, sobald das Modell erreichbar ist.
 | `pnpm typecheck` | TypeScript prüfen |
 | `pnpm eval` | Erkennung am Goldset messen, braucht das laufende Modell (siehe unten) |
 
+## Demo-Daten
+
+Ohne eigene Bons bleiben „Märkte“ und „Preise & Inflation“ leer. `pnpm demo` legt einen frischen Ordner `demo/` an und füllt
+ihn mit einem Jahr plausibler Einkäufe: sechs Ketten (Rewe, Aldi Süd, Edeka, dm, Aral, Bäckerei), Vergleichsprodukte über
+mehrere Ketten, Angebote mit Rabatten, Pfandzeilen und Ware nach Gewicht, dazu Preise, die über das Jahr steigen. Jeder Bon
+läuft durch die echte Erkennungskette und ist sofort „fertig“. Die Zahlen sind deterministisch (`--seed`), die Dauer
+einstellbar (`--monate`), `--neu` legt den Ordner neu an. `daten/` bleibt unberührt.
+
+```sh
+pnpm demo                       # demo/ neu anlegen (12 Monate zurück plus aktueller Monat)
+DATEN=demo PORT=5191 pnpm dev   # App mit den Demo-Daten: http://localhost:5191
+```
+
 ## Aufbau
 
 Ein Node-Prozess (Hono) für API, Warteschlange und Ordnerüberwachung, SQLite in einer Datei (`node:sqlite`), Fotos unter
