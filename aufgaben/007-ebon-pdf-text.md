@@ -1,6 +1,6 @@
 # 007 eBons: Textzeilen aus einem PDF lesen
 
-Status: offen
+Status: zur Prüfung
 Hängt ab von: –
 
 ## Ziel
@@ -59,7 +59,33 @@ pnpm test
 
 ## Bericht
 
-(schreibt der Umsetzer)
+`pdfZeilen(daten)` liefert je Seite die Textzeilen in Lesereihenfolge. Geparst wird das PDF selbst, wie schon
+`pdfSeiten`: die Objektsuche ist als `objekteFinden` gezogen und wird von beiden genutzt, Seiten werden über
+`/Type /Pages` → `/Kids` in Reihenfolge gesammelt, Inhalt über `/Contents` (Verweis oder Feld), Schriften über
+`/Resources` → `/Font`.
+
+- Inhaltsströme werden entpackt (FlateDecode mit dem vorhandenen `inflateSync`) und ausgewertet: `BT/ET`, `Tf`,
+  `Td`, `TD`, `Tm`, `T*`, `TL`, `Tj`, `TJ`, `'` und `"` (letzterer wie `T*` plus Text). `TJ`-Zahlen stehen in
+  Tausendsteln der Texteinheit und verschieben die Position; negative Zahlen erzeugen Abstand.
+- Einfache Schriften (`/WinAnsiEncoding`) werden als latin1 gelesen, Umlaute und oktale Escapes wie `\344` damit
+  direkt. Type0-Teilschriften (`/Identity-H`) lesen 2-Byte-Codes über die `/ToUnicode`-CMap (`beginbfchar` und
+  `beginbfrange`, auch in der Feldform); hexadezimale UTF-16-Ziele werden zu Zeichen.
+- Zeilen: Stücke mit gleicher y-Koordinate (Toleranz 2) bilden eine Zeile, von oben nach unten (y fällt), innerhalb
+  der Zeile nach x. Zwischen den Stücken steht ein Leerzeichen ab einer Zeichenbreite (Schriftgröße × 0,5) Abstand,
+  ab vier Zeichenbreiten zwei.
+- `pdfSeiten` nutzt jetzt dieselben `objekteFinden` und `streamLesen`; das Verhalten ist unverändert, die
+  Scan-Tests in `test/scans.test.ts` sind grün. Der Kopfkommentar passt an: die Datei liest jetzt auch eBons.
+
+Test: `test/pdf.test.ts` baut mit `pdfBauen(seiten)` kleine gültige PDFs (Objekte, ohne xref) und prüft alle
+Abnahmekriterien, inklusive eines gescannten PDF aus `example-receipts/` (`[[]]`, `pdfSeiten` unverändert).
+`pnpm typecheck` und `pnpm test` sind grün (75 Tests).
+
+Anmerkungen für die Prüfung:
+- `server/pdf.ts` wächst von 71 auf 473 Zeilen und liegt damit über dem 200-Zeilen-Richtwert. Ein Text-PDF ohne
+  Bibliothek braucht hier Objektsuche, einen Tokenizer für Inhaltsströme, ToUnicode-CMap und Positionsverfolgung;
+  schlanker wird es nur mit `pdfjs-dist` (ausgeschlossen). Die Abnahmekriterien sind alle erfüllt.
+- `T*` bewegt um den Zeilenabstand (`TL` bzw. `TD`), Standard 0; die Abnahmekriterien prüfen `T*` nicht.
+- Bildströme unter `/Contents` (bei manchen Scanner-PDFs) werden übersprungen, damit ein Scan keine Textzeile liefert.
 
 ## Prüfung
 
