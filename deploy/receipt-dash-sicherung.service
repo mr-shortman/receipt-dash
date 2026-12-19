@@ -1,0 +1,13 @@
+# receipt-dash-Sicherung als systemd-Benutzerdienst (User-Unit, läuft mit dem Benutzerkonto der App).
+# <ZIEL> durch den Ordner ersetzen, in dem die Sicherungsordner abgelegt werden. Aktivieren:
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/receipt-dash-sicherung.service deploy/receipt-dash-sicherung.timer ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now receipt-dash-sicherung.timer
+[Unit]
+Description=receipt-dash-Sicherung (Datenbank per VACUUM INTO, Fotos, Prüfen, Aufräumen)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/receipt-dash
+EnvironmentFile=-/opt/receipt-dash/.env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning skripte/sicherung.ts --ziel <ZIEL>

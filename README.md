@@ -77,6 +77,19 @@ Bons an und liest sie, sobald das Modell erreichbar ist.
 | `pnpm typecheck` | TypeScript prüfen |
 | `pnpm eval` | Erkennung am Goldset messen, braucht das laufende Modell (siehe unten) |
 
+## Demo-Daten
+
+Ohne eigene Bons bleiben „Märkte“ und „Preise & Inflation“ leer. `pnpm demo` legt einen frischen Ordner `demo/` an und füllt
+ihn mit einem Jahr plausibler Einkäufe: sechs Ketten (Rewe, Aldi Süd, Edeka, dm, Aral, Bäckerei), Vergleichsprodukte über
+mehrere Ketten, Angebote mit Rabatten, Pfandzeilen und Ware nach Gewicht, dazu Preise, die über das Jahr steigen. Jeder Bon
+läuft durch die echte Erkennungskette und ist sofort „fertig“. Die Zahlen sind deterministisch (`--seed`), die Dauer
+einstellbar (`--monate`), `--neu` legt den Ordner neu an. `daten/` bleibt unberührt.
+
+```sh
+pnpm demo                       # demo/ neu anlegen (12 Monate zurück plus aktueller Monat)
+DATEN=demo PORT=5191 pnpm dev   # App mit den Demo-Daten: http://localhost:5191
+```
+
 ## Aufbau
 
 Ein Node-Prozess (Hono) für API, Warteschlange und Ordnerüberwachung, SQLite in einer Datei (`node:sqlite`), Fotos unter
@@ -142,3 +155,27 @@ sobald das Modell läuft.
 die Dienste in [deploy/](deploy/) anpassen und aktivieren.
 
 Sicherung: der Ordner `daten/` (Datenbank und Fotos). Die App hat keinen Login und gehört nur ins LAN oder VPN.
+
+## Sicherung und Wiederherstellung
+
+`daten/` ist der einzige Wert: `receipt-dash.sqlite` und die Fotos unter `bons/JJJJ/MM/`. `pnpm sicherung --ziel <Ordner>`
+(Quelle per `--daten`, Standard `DATEN` oder `daten`) legt `receipt-dash-JJJJ-MM-TT-HHMM` im Ziel an. Die Datenbank kommt
+per `VACUUM INTO` aus der laufenden App als einzelne, stimmige Datei; Fotos, die in einer früheren Sicherung mit gleicher
+Größe liegen, werden per Hardlink verlinkt statt kopiert. Vor dem Aufräumen besteht jede Kopie `PRAGMA integrity_check`;
+schlägt sie fehl, wird der ganze Ordner wieder gelöscht. Es bleiben standardmäßig 14 Ordner (`--behalten`), andere
+Dateien im Ziel werden nie angefasst.
+
+Täglich 03:30 über [deploy/receipt-dash-sicherung.timer](deploy/receipt-dash-sicherung.timer) (Benutzerdienst,
+`Persistent=true`: verpasste Läufe werden nachgeholt). Ziel in der Service-Datei einsetzen und aktivieren:
+
+```sh
+mkdir -p ~/.config/systemd/user
+cp deploy/receipt-dash-sicherung.service deploy/receipt-dash-sicherung.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now receipt-dash-sicherung.timer
+```
+
+Wiederherstellen: Dienst stoppen (`systemctl --user stop receipt-dash`), `receipt-dash.sqlite` und `bons/` aus der
+Sicherung nach `daten/` kopieren, die alten `receipt-dash.sqlite-wal` und `receipt-dash.sqlite-shm` löschen (sie
+gehören zur alten Datenbank, die Sicherung ist eine einzige Datei) und den Dienst starten
+(`systemctl --user start receipt-dash`).

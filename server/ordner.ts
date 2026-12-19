@@ -111,6 +111,9 @@ export class Ordnerueberwachung {
 
   private verschieben(pfad: string) {
     const ziel = join(this.ordner, VERARBEITET);
+    // Das Verzeichnis muss hier selbst angelegt werden: ohne es schlägt rename fehl, das Bild bleibt liegen
+    // und würde bei jedem weiteren Lauf erneut (dann als Duplikat) übernommen.
+    mkdirSync(ziel, { recursive: true });
     const { name, ext } = parse(pfad);
     let neu = join(ziel, name + ext);
     for (let i = 2; existsSync(neu); i++) neu = join(ziel, `${name}-${i}${ext}`);

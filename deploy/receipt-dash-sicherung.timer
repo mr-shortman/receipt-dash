@@ -1,0 +1,11 @@
+# receipt-dash-Sicherung täglich um 03:30. Persistent=true: ein verpasster Lauf (Rechner war aus)
+# wird beim nächsten Start nachgeholt. Zusammen mit receipt-dash-sicherung.service aktivieren.
+[Unit]
+Description=receipt-dash-Sicherung (täglich 03:30)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
