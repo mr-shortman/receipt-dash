@@ -120,6 +120,8 @@ Unter `vlm/testdaten/` und `example-receipts/` liegt je Bon das Bild oder PDF (b
 und daneben `name.soll.json`. Das sind zwei Edeka-Handyfotos, ein synthetischer Testbon und 16 gescannte PDFs. `pnpm eval` liest
 alle und misst Summe, Positionen, MwSt-Tabelle, Zeichenfehlerrate, Datum, Markt, Zeit und VRAM-Spitze.
 
+Der Knopf „Ins Goldset“ im Bondetail (nur bei Status „fertig“) schreibt einen geprüften Bon als `name.soll.json` und seine Fotos in den Goldset-Ordner (Standard `daten/goldset`, per `GOLDSET` setzbar); gemessen wird mit `pnpm eval --ordner daten/goldset`.
+
 | Befehl | Zweck |
 |---|---|
 | `pnpm eval` | Alle Bons mit dem Modell lesen, Ergebnis unter `eval/ergebnisse/` |

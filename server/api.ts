@@ -6,6 +6,7 @@ import { bonAusschnitt, vorschau, zeilenausschnitt } from "./bilder.ts";
 import type { Bons, FotoZeile } from "./bons.ts";
 import { jetzt, type Datenbank } from "./db.ts";
 import type { FotoRoh } from "./erkennung/ablauf.ts";
+import { goldsetSchreiben, PruefungNichtBestanden } from "./goldset.ts";
 import { betragZuCent, packungAusText } from "./erkennung/umrechnen.ts";
 import { MARKTARTEN } from "./maerkte.ts";
 import type { Ordnerueberwachung } from "./ordner.ts";
@@ -18,6 +19,8 @@ export interface Dienste {
   bons: Bons;
   warteschlange: Warteschlange;
   ordner: Ordnerueberwachung | null;
+  /** Goldset-Ordner für „Ins Goldset“. Ohne ihn ist der Endpunkt 404. */
+  goldsetOrdner?: string;
 }
 
 class Fehler extends Error {
@@ -64,7 +67,7 @@ export function filterAus(q: Record<string, string | undefined>): Filter & { von
   };
 }
 
-export function api({ db, bons, warteschlange, ordner }: Dienste) {
+export function api({ db, bons, warteschlange, ordner, goldsetOrdner }: Dienste) {
   const app = new Hono().basePath("/api");
 
   app.onError((e, c) => {
@@ -241,6 +244,19 @@ export function api({ db, bons, warteschlange, ordner }: Dienste) {
     const b = await c.req.json<{ modell?: boolean }>().catch(() => ({ modell: false }));
     bons.neuLesen(id(c.req.param("id")), !!b.modell);
     return c.json({ ok: true });
+  });
+
+  /** Geprüften Bon als Goldset-Fall ablegen: name.soll.json und Fotos für `pnpm eval --ordner`. */
+  app.post("/bons/:id/goldset", (c) => {
+    if (!goldsetOrdner) throw new Fehler(404, "Goldset-Ordner ist nicht gesetzt");
+    const bonId = id(c.req.param("id"));
+    if (!db.eine<{ id: number }>("SELECT id FROM bon WHERE id = ?", bonId)) throw new Fehler(404, "Bon nicht gefunden");
+    try {
+      return c.json(goldsetSchreiben(db, bons, bonId, goldsetOrdner));
+    } catch (e) {
+      if (e instanceof PruefungNichtBestanden) throw new Fehler(409, e.message);
+      throw e;
+    }
   });
 
   app.delete("/bons/:id", (c) => {

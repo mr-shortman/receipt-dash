@@ -22,7 +22,7 @@ wecken = warteschlange.wecken;
 const ordner = konfig.ordner ? new Ordnerueberwachung(db, bons, konfig.ordner, konfig.ordnerIntervall) : null;
 
 const app = new Hono();
-app.route("/", api({ db, bons, warteschlange, ordner }));
+app.route("/", api({ db, bons, warteschlange, ordner, goldsetOrdner: konfig.goldset }));
 const apiListener = getRequestListener(app.fetch);
 
 const server = createServer();

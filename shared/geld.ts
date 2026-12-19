@@ -25,6 +25,13 @@ export function euroMitVorzeichen(cent: number): string {
   return (cent > 0 ? "+" : cent < 0 ? "−" : "±") + euro(Math.abs(cent));
 }
 
+/** 139 → „1,39“, -50 → „-0,50“, 123456 → „1234,56“, 0 → „0,00“. Nur Ganzzahlen, ohne Tausenderpunkte und ohne Eurozeichen. */
+export function centAlsText(cent: number): string {
+  const vorzeichen = cent < 0 ? "-" : "";
+  const betrag = Math.abs(Math.trunc(cent));
+  return `${vorzeichen}${Math.trunc(betrag / 100)},${String(betrag % 100).padStart(2, "0")}`;
+}
+
 /** Grundpreis in Cent je Einheit (darf Bruchteile haben, z. B. 178,9 Cent/l) → „1,79 €/l“ */
 export function grundpreis(centJeEinheit: number | null | undefined, einheit: string | null | undefined): string {
   if (centJeEinheit == null) return "–";
