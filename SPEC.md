@@ -1,21 +1,17 @@
 # receipt-dash: Spezifikation
 
-Stand: 19.12.2026 · Status: App umgesetzt (M2 bis M5, PWA aus M6), getestet mit zwei echten und einem synthetischen Bon. Entschieden bei der Umsetzung am 19.12.2026:
+Stand: 19.12.2026 · Status: Alle Funktionen von v1 (Abschnitte 3 bis 8) sind umgesetzt, dazu PWA, Docker mit Simulation des
+Zielservers (Abschnitt 14), gescannte Bons (Abschnitt 15) und eine tägliche Sicherung. Gemessen an 19 Bons: 84 % ohne Prüfung,
+98,6 % der Positionsbeträge richtig.
 
-| Frage | Entscheidung |
-|---|---|
-| Bon im Foto klein | Vor dem Abschreiben freistellen. Erst damit stimmten auf den echten Fotos alle Positionsbeträge |
-| Zeilenkoordinaten vom Modell | Weggelassen. Das Feld verschlechterte die Abschrift (Gewichtszeile doppelt, Pfand als Artikel) |
-| Produktzuordnung | Das Modell beschreibt, der Code entscheidet (Abschnitt 5). Mit Kandidatenliste wählte das 2B-Modell fast immer Nummer 1 mit „100 % sicher“ („SL Mandarinen“ → Bananen), Kategorie meist „Brot & Backwaren“ |
-| Sicherheit eines Vorschlags | Vom Code berechnet. Die Selbsteinschätzung des Modells war immer „sicher“ |
-| Zuordnung je Markt oder je Kette | Je Kette |
-| Grundpreis ohne Packungsgröße | Keiner. Der Preisindex nimmt dann den Stückpreis desselben Artikels im selben Markt |
-| Preisindex über die Zeit | Verkettet über gleitende 3-Monats-Fenster. Je Kategorie ab 3 Vergleichsprodukten, gesamt ab 15 (einstellbar) |
-| Einzelkauf „nur Kategorie“ | Zeilen aus Baumarkt oder „Sonstiges“ und Kategorie Baumarkt & Garten bekommen kein Vergleichsprodukt. Ab dem Schwellwert bleiben sie ohne Prüfung |
+**Bis v1 fertig ist, fehlt noch** (Einzelheiten in Abschnitt 11 und 12):
 
-Gescannte Bons (PDF) und robustere Erkennung: Abschnitt 15 (84 % der 19 Bons ohne Prüfung, Beträge 98,6 %).
-Offen: Goldset mit 30 Bons, Messung auf der echten GTX 1060 (`./setup.sh --eval` auf dem Server). Betrieb in Docker mit
-Simulation des Zielservers: Abschnitt 14. Was die Umsetzung gegenüber dem Entwurf geändert hat, steht in Abschnitt 13.
+1. Erkennung: „ohne Prüfung“ von 84 % auf mindestens 90 %, Markt richtig von 79 % auf mindestens 95 % (Aufgaben 001 und 003),
+   MwSt-Tabelle richtig von 63 % auf mindestens 90 %.
+2. Goldset von 19 auf 30 Bons, darunter die Marktarten, die noch fehlen. Die Soll-Dateien der Scans liest ein Mensch gegen.
+3. Einrichtung und Messung auf der echten GTX 1060. Vorher klären, warum das letzte Eval 2630 MiB VRAM-Spitze meldet (Ziel: unter 2600 MiB).
+
+Entscheidungen stehen in Abschnitt 13, der Umfang von v2 in Abschnitt 16.
 
 ## 1. Ziel
 
@@ -32,7 +28,7 @@ Markt bei welchem Produkt günstiger ist.
 
 **Nicht enthalten (v1):** digitale Bons (Rewe eBon, Lidl Plus und andere PDFs mit Text statt Scan), Einkäufe ohne Bon, handgeschriebene Einkaufszettel,
 Online-Shops und Rechnungen, Konten oder Logins, Budgets und Warnungen, smarte Einkaufsliste, CSV- oder PDF-Export, Anbindung an Banking,
-Cloud-Modelle.
+Cloud-Modelle. Digitale Bons und CSV-Export kommen mit v2 (Abschnitt 16).
 
 ## 2. Nutzer und Betrieb
 
@@ -196,6 +192,10 @@ höchstens 1280 Bildtokens. VRAM ohne den Desktop-Anteil:
 - **Echte Bons, mit der App (19.12.2026):** zwei Edeka-Bons als Handyfoto (1500 × 2000 px, Bon schmal in der Mitte) und der synthetische:
   3 von 3 ohne Prüfung richtig, 35 von 35 Positionsbeträgen, MwSt-Tabelle und Datum richtig, im Schnitt 9 s je Bon (lange Bons in 2 bis 3
   Abschnitten). Erst Freistellen, Abschnitte und die Reparaturen aus Abschnitt 4 brachten das; der erste Lauf lag bei 1 von 3.
+- Die Zeiten in der Tabelle gelten für eine Lesung. Mit den weiteren Lesungen aus Abschnitt 15 und den langen Scans liegt der Schnitt bei
+  76 s je Bon (RTX 3060).
+- **Offen:** Das letzte Eval (`eval/ergebnisse/2026-12-19T16-00-56.json`) meldet eine VRAM-Spitze von 2630 MiB statt 2260 MiB. Zu klären ist,
+  ob der Desktop-Anteil der 3060 mitgezählt wurde oder die längeren Scans mehr Speicher brauchen. Auf der 1060 wären 2630 MiB über dem Ziel.
 - Das Testbild mit 560 × 1000 px (rund 550 Bildtokens) und das mit 1150 × 2000 px (Grenze 1280 erreicht) ergaben dieselben Beträge.
   Mehr als 1280 Bildtokens sind nicht getestet und kosten Speicher. llama.cpp rät für Qwen-VL zu mindestens 1024 Tokens, wenn Positionen im Bild
   gebraucht werden. Lange Bons deshalb teilen statt höher auflösen (Abschnitt 4).
@@ -211,15 +211,15 @@ höchstens 1280 Bildtokens. VRAM ohne den Desktop-Anteil:
 - Auf dem Zielgerät den Speicher erneut messen. Eine 1060 3 GB meldet etwas unter 3072 MiB, Treiber und CUDA-Kontext brauchen auch dort Platz.
   Ziel: Spitze unter 2600 MiB.
 
-## 10. Technik (Vorschlag)
+## 10. Technik
 
 | Teil | Wahl | Grund |
 |---|---|---|
-| Sprache, Paketverwaltung | TypeScript, Node ≥ 22, pnpm | wie `image-studio` |
-| Server | Hono oder Fastify, eine Anwendung für API, Warteschlange und Ordnerüberwachung | ein Prozess, einfacher Betrieb |
-| Datenbank | SQLite, eine Datei | Haushaltsgröße, leicht zu sichern |
-| Bilder | Dateien unter `daten/bons/JJJJ/MM/`, Vorverarbeitung mit sharp | |
-| Oberfläche | Vite + React, Diagramme mit einer kleinen Bibliothek (z. B. Recharts) | |
+| Sprache, Paketverwaltung | TypeScript, Node ≥ 22.18, pnpm | wie `image-studio` |
+| Server | Hono, eine Anwendung für API, Warteschlange und Ordnerüberwachung | ein Prozess, einfacher Betrieb |
+| Datenbank | SQLite in einer Datei (`node:sqlite`) | Haushaltsgröße, leicht zu sichern |
+| Bilder | Dateien unter `daten/bons/JJJJ/MM/`, Vorverarbeitung mit sharp, PDF-Seiten ohne neue Abhängigkeit (`server/pdf.ts`) | |
+| Oberfläche | Vite + React, Diagramme mit Recharts (erst bei Bedarf geladen) | |
 | Modell | `llama-server` als eigener Container, die App spricht nur die OpenAI-API | Modell austauschbar |
 | Betrieb | Docker Compose, eingerichtet von `setup.sh` (Abschnitt 14). systemd-Dienste unter `deploy/` als Alternative | ein Befehl |
 
@@ -227,69 +227,83 @@ höchstens 1280 Bildtokens. VRAM ohne den Desktop-Anteil:
 
 | Tabelle | Felder |
 |---|---|
-| `markt` | Kette, Filiale, Adresse, Marktart |
-| `bon` | Markt, Zeitpunkt, Summe (Cent), Zahlart, Status, Prüfergebnis |
-| `bon_foto` | Bon, Reihenfolge, Bilddatei, Rohantwort des Modells |
+| `markt` | Kette, Filiale, Adresse, Marktart, gelesener Name, bestätigt |
+| `bon` | Markt, Datum, Uhrzeit, Summe (Cent), Zahlart, Posten, Status, Prüfergebnis, Quelle, Lesung, Modell, Dauer, von Hand geändert |
+| `bon_foto` | Bon, Reihenfolge, Bilddatei, Prüfsumme (für Doppelte), Größe, Rohantwort des Modells |
 | `bon_steuer` | Bon, Kennzeichen, Satz, Netto, Steuer, Brutto (Cent), gelesen oder berechnet |
-| `position` | Bon, Foto, Reihenfolge, Rohtext, Zusatzzeile, Preis (Cent), Steuerkennzeichen, Art (Artikel, Rabatt, Pfand, Pfandrückgabe, Bon-Rabatt), Menge, Einheit, Artikel, Status der Zuordnung |
+| `position` | Bon, Foto, Reihenfolge, Rohtext, Text, Zusatzzeile, Preis (Cent), Steuerkennzeichen, Art (Artikel, Rabatt, Pfand, Pfandrückgabe, Bon-Rabatt), Menge, Einheit, Einzelpreis, Packung, Bezug (Rabatt oder Pfand zum Artikel), Zuordnung |
 | `steuerkennzeichen` | Kette, Buchstabe → Satz, zuletzt bestätigt |
-| `artikel` | Name, Marke, Bio, Packungsgröße, Einheit, Vergleichsprodukt |
+| `artikel` | Name, Marke, Bio, Packungsgröße, Einheit, Vergleichsprodukt oder Kategorie |
 | `vergleichsprodukt` | Name, Grundeinheit, Kategorie |
-| `zuordnung` | Kette + normalisierter Rohtext → Artikel, bestätigt ja/nein, von wem vorgeschlagen, Sicherheit, Begründung |
+| `zuordnung` | Kette + normalisierter Rohtext → Artikel, bestätigt ja/nein, ohne Prüfung, von wem vorgeschlagen, Sicherheit, Begründung |
 | `kategorie` | Name, Reihenfolge |
+| `hinweis` | Doppelte Bons, Bilder zum Verbinden, eBons im Eingangsordner. Erledigt ja/nein |
+| `einstellung` | Schlüssel → Wert (Schwellwert ohne Prüfung, Mindestzahl für den Preisindex) |
 
 - Die Rohantwort des Modells wird immer gespeichert. So lassen sich Bons mit einem besseren Modell oder Prompt neu auswerten, ohne bestätigte
   Zuordnungen zu verlieren.
-- Sicherung: die SQLite-Datei und der Bilderordner.
+- **Sicherung:** `pnpm sicherung --ziel <Ordner>` legt täglich (systemd-Timer unter `deploy/`) eine Kopie an: Datenbank per `VACUUM INTO`,
+  geprüft mit `PRAGMA integrity_check`, Fotos als Hardlink auf die vorige Sicherung. 14 Stände bleiben. Wiederherstellen: README.
+- **Demo-Daten:** `pnpm demo` füllt `demo/` mit einem Jahr erfundener Einkäufe durch die echte Erkennungskette, damit Märkte und Preisindex
+  ohne eigene Bons etwas zeigen. `daten/` bleibt dabei unberührt.
 
 ## 11. Qualität
 
-- **Stand Goldset (19.12.2026):** 19 Bons, davon 16 Scans unter `example-receipts/` (Abschnitt 15).
 - **Goldset:** 30 echte, von Hand geprüfte Bons aus den genutzten Märkten, darunter lange Bons (als ein Foto und als mehrere), zerknitterte,
-  verblasste, mit Gewichtsartikeln, Pfandrückgabe und Coupons, dazu Bäcker, Tankstelle und Baumarkt. Liegt mit Soll-JSON unter `vlm/testdaten/`.
-- Ein Skript misst bei jeder Änderung an Modell, Prompt oder Schema: Anteil Bons mit stimmender Summe, Anteil richtiger Positionen (Betrag und Art),
-  Anteil Bons mit stimmender MwSt-Tabelle, Zeichenfehlerrate im Text, Datum und Markt richtig, Zeit und VRAM-Spitze.
-- Ziele für v1: Summe stimmt bei mindestens 90 % der Bons ohne Prüfung, jeder Betrag einer Position bei mindestens 98 %.
+  verblasste, mit Gewichtsartikeln, Pfandrückgabe und Coupons, dazu Bäcker, Tankstelle und Baumarkt. Je Bon Bild oder PDF und eine
+  `*.soll.json` unter `vlm/testdaten/` oder `example-receipts/`.
+- **Stand Goldset (19.12.2026):** 19 Bons. 2 Edeka-Handyfotos, 1 synthetischer, 16 Scans (VollCorner, Denns, Edeka, Esso, Eni, Dehner,
+  Alnatura, SWM Bäder). Es fehlen: Discounter (Aldi, Lidl), Rewe, Drogerie, Bäcker, Metzger, Wochenmarkt, ein langer Bon aus mehreren
+  Fotos, Coupons, Pfandrückgabe. Die Soll-Dateien der Scans hat Claude am Bild abgeschrieben, ein Mensch hat sie noch nicht gegengelesen.
+  Neue Bons kommen am einfachsten aus der App selbst (Abschnitt 16, A1).
+- `pnpm eval` misst bei jeder Änderung an Modell, Prompt oder Schema: Anteil Bons mit stimmender Summe, ohne Prüfung, Anteil richtiger
+  Positionen (Betrag und Art), Anteil Bons mit stimmender MwSt-Tabelle, Zeichenfehlerrate im Text, Datum und Markt richtig, Zeit und
+  VRAM-Spitze. `pnpm eval --aus eval/roh` wertet gespeicherte Rohantworten ohne Modell neu aus.
+
+**Ziele für v1**
+
+| Kennzahl | Ziel | Stand 19.12.2026 |
+|---|---|---|
+| Summe stimmt ohne Prüfung | ≥ 90 % der Bons | 84 % |
+| Betrag einer Position richtig | ≥ 98 % | 98,6 % ✓ |
+| MwSt-Tabelle richtig | ≥ 90 % der Bons | 63 % |
+| Markt richtig | ≥ 95 % der Bons | 79 % |
+| Datum richtig | ≥ 95 % der Bons | 100 % ✓ |
+| VRAM-Spitze auf der 1060 | < 2600 MiB | 2630 MiB auf der 3060, ungeklärt (Abschnitt 9) |
+
+Die MwSt-Tabelle zählt, weil die Auswertung nach Steuersatz (Abschnitt 6) auf ihr beruht. Ein Bon kann die Prüfung bestehen und trotzdem
+eine falsch gelesene Tabelle haben, wenn der Code Netto und Steuer aus Brutto und Satz ergänzt.
+
 - Reicht das 2B-Modell nicht: zuerst Prompt, Abschnittsteilung und Bildvorverarbeitung verbessern. Dann ein spezialisiertes OCR-Modell für die
-  Abschrift (PaddleOCR-VL, GLM-OCR) mit Qwen3-VL nur für die Zuordnung. Erst danach ein größeres Modell mit teilweiser Auslagerung auf die CPU.
+  Abschrift (PaddleOCR-VL, GLM-OCR) mit Qwen3-VL nur für die Zuordnung. Ein größeres Qwen3-VL half nicht (Abschnitt 15).
 
 ## 12. Meilensteine
 
 | | Inhalt |
 |---|---|
 | M0 ✓ | Modell lokal, Profile gemessen, Prototyp der Abfrage |
-| M1 (teils) | Eval-Skript (`pnpm eval`), Prompt und Schema festgelegt. Goldset: 3 von 30 Bons (2 echte Edeka-Bons, 1 synthetischer) |
+| M1 (teils) | Eval-Skript (`pnpm eval`, auch ohne Modell aus Rohantworten), Prompt und Schema festgelegt. Goldset: 19 von 30 Bons |
 | M2 ✓ | Server: Upload, Ordnerüberwachung, Warteschlange, Erkennung mit MwSt-Prüfung (Abschnitt 4), mehrere Fotos pro Bon, Datenbank, Bonliste und Bondetail |
 | M3 ✓ | Produktzuordnung und Prüfliste |
 | M4 ✓ | Ansichten Monat, Zusammenfassung, Märkte, Produkt |
 | M5 ✓ | Preisverlauf und Inflation |
-| M6 (teils) | PWA ✓, Docker mit `setup.sh` und Simulation ✓ (Abschnitt 14), systemd-Dienste unter `deploy/`. Offen: Messung auf der echten 1060. Entschieden bei der Umsetzung am 19.12.2026:
-
-| Frage | Entscheidung |
-|---|---|
-| Bon im Foto klein | Vor dem Abschreiben freistellen. Erst damit stimmten auf den echten Fotos alle Positionsbeträge |
-| Zeilenkoordinaten vom Modell | Weggelassen. Das Feld verschlechterte die Abschrift (Gewichtszeile doppelt, Pfand als Artikel) |
-| Produktzuordnung | Das Modell beschreibt, der Code entscheidet (Abschnitt 5). Mit Kandidatenliste wählte das 2B-Modell fast immer Nummer 1 mit „100 % sicher“ („SL Mandarinen“ → Bananen), Kategorie meist „Brot & Backwaren“ |
-| Sicherheit eines Vorschlags | Vom Code berechnet. Die Selbsteinschätzung des Modells war immer „sicher“ |
-| Zuordnung je Markt oder je Kette | Je Kette |
-| Grundpreis ohne Packungsgröße | Keiner. Der Preisindex nimmt dann den Stückpreis desselben Artikels im selben Markt |
-| Preisindex über die Zeit | Verkettet über gleitende 3-Monats-Fenster. Je Kategorie ab 3 Vergleichsprodukten, gesamt ab 15 (einstellbar) |
-| Einzelkauf „nur Kategorie“ | Zeilen aus Baumarkt oder „Sonstiges“ und Kategorie Baumarkt & Garten bekommen kein Vergleichsprodukt. Ab dem Schwellwert bleiben sie ohne Prüfung |
-
-Offen: Einrichtung auf dem Server mit der GTX 1060, Messung dort |
+| M6 (teils) | PWA ✓, Docker mit `setup.sh` und Simulation ✓ (Abschnitt 14), systemd-Dienste unter `deploy/` ✓, tägliche Sicherung ✓, gescannte Bons ✓ (Abschnitt 15). Offen: Einrichtung und Messung auf dem Server mit der GTX 1060 |
+| M7 (v1 fertig) | Ziele aus Abschnitt 11 erreicht, Goldset mit 30 Bons, gemessen auf der 1060 |
+| M8 (v2) | Erweiterungen A und B aus Abschnitt 16, Aufgaben 004 bis 014 |
 
 ## 13. Entscheidungen und offene Fragen
 
-Entschieden am 19.12.2026:
+**Vor der Umsetzung entschieden (19.12.2026)**
 
 | Frage | Entscheidung |
 |---|---|
 | Lange Bons | Beides: ein Foto mit automatischer Teilung und mehrere Fotos pro Bon |
 | Welche Märkte | Alle mit Bon, auch Bäcker, Metzger, Wochenmarkt, Tankstelle, Baumarkt. Marktart als Filter |
-| Digitale Bons (eBon) | Vorerst nicht |
+| Digitale Bons (eBon) | In v1 nicht, in v2 ja (Abschnitt 16, B4) |
 | Mehrwertsteuer | Beides: Prüfung der Erkennung und Auswertung nach Steuersatz |
+| Zielserver | i7-3770K, 16 GB, Debian 13, GTX 1060 3 GB. Profil q8-cpuproj nach Simulation (Abschnitt 14) |
 
-Entschieden bei der Umsetzung am 19.12.2026:
+**Bei der Umsetzung entschieden (19.12.2026)**
 
 | Frage | Entscheidung |
 |---|---|
@@ -301,11 +315,16 @@ Entschieden bei der Umsetzung am 19.12.2026:
 | Grundpreis ohne Packungsgröße | Keiner. Der Preisindex nimmt dann den Stückpreis desselben Artikels im selben Markt |
 | Preisindex über die Zeit | Verkettet über gleitende 3-Monats-Fenster. Je Kategorie ab 3 Vergleichsprodukten, gesamt ab 15 (einstellbar) |
 | Einzelkauf „nur Kategorie“ | Zeilen aus Baumarkt oder „Sonstiges“ und Kategorie Baumarkt & Garten bekommen kein Vergleichsprodukt. Ab dem Schwellwert bleiben sie ohne Prüfung |
+| Größeres Modell | Nein. Qwen3-VL-4B machte dieselben Fehler wie 2B und liefe auf der 1060 großenteils auf der CPU (Abschnitt 15) |
+| Zeit je Bon | Egal, solange die Erkennung im Hintergrund läuft. Weitere Lesungen dürfen sie verlängern |
+| Ziel „ohne Prüfung“ | Bleibt bei 90 %. Dass Unsicheres in der Prüfliste landet statt still falsch übernommen zu werden, ersetzt das Ziel nicht |
+| Umfang v2 | Erweiterungen A und B aus Abschnitt 16. C bleibt für später |
 
-Offen:
+**Offen**
 
-1. ~~Zielserver~~: i7-3770K, 16 GB, Debian 13 (19.12.2026). Profil q8-cpuproj nach Simulation (Abschnitt 14).
-2. Nutzt auf dem Zielserver schon etwas anderes die GPU? Der Treiberzweig dort (Debian 13: 550, CUDA 12.4) bestimmt die CUDA-Version des Images.
+1. Nutzt auf dem Zielserver schon etwas anderes die GPU? Der Treiberzweig dort (Debian 13: 550, CUDA 12.4) bestimmt die CUDA-Version des Images.
+2. VRAM-Spitze 2630 MiB im letzten Eval (Abschnitt 9): Messfehler oder echter Mehrbedarf?
+3. eBons: Welche Ketten liefern sie dem Haushalt, und als was (PDF per Mail, PDF aus der App)? Ohne echte Beispiele lässt sich B4 nicht abnehmen.
 
 ## 14. Betrieb in Docker und Simulation des Zielservers
 
@@ -410,3 +429,28 @@ eingefügten Zeilen. Gibt es zwei gleich gute, bleibt der Bon in der Prüfliste.
 - Schnell prüfen ohne Modell: `pnpm eval --roh ordner` speichert alle Rohantworten, `pnpm eval --aus ordner` wertet sie mit dem
   aktuellen Code neu aus. Ein Durchlauf dauert unter einer Sekunde. So sind alle Regeln oben entstanden.
 
+
+## 16. Erweiterungen (v2)
+
+Entschieden am 19.12.2026: A und B gehören zu v2, C bleibt für später. Jede Erweiterung ist in Aufgaben unter `aufgaben/` zugeschnitten.
+Es gelten dieselben Regeln wie in v1: alles bleibt lokal, Beträge in Cent, das Modell schreibt nur ab.
+
+**A. Klein, stützt v1**
+
+| | Erweiterung | Verhalten | Aufgabe |
+|---|---|---|---|
+| A1 | Goldset aus der App | Im Bondetail „Ins Goldset“, nur wenn die Prüfung ohne Abweichung besteht. Schreibt `<kette>-<datum>-<bon>.soll.json` im Format der vorhandenen Soll-Dateien (`quelle: "app"`) und die Fotos daneben in den Ordner `GOLDSET_ORDNER` (Standard `daten/goldset/`). Wer einen Bon geprüft hat, hat ihn damit gegengelesen. `pnpm eval --ordner daten/goldset` misst ihn mit | 004 |
+| A2 | CSV-Export | In den Einstellungen: Positionen und Bons eines Zeitraums als CSV für Excel und LibreOffice (Semikolon, Dezimalkomma, UTF-8 mit BOM). Die Sicherung (Abschnitt 10) gibt es schon | 005 |
+| A3 | Teilen an die App | Die installierte PWA erscheint im Teilen-Menü (Web Share Target). Geteilte Bilder und PDFs werden wie beim Upload aus der Galerie je ein Bon. Geht mit Chrome und Edge unter Android. Safari unter iOS kann das nicht, dort bleibt „Aus der Galerie“ | 006 |
+
+**B. Deutlicher Mehrwert**
+
+| | Erweiterung | Verhalten | Aufgabe |
+|---|---|---|---|
+| B4 | Digitale Bons (eBons) | PDFs mit Text statt Scan (Rewe eBon, Lidl Plus, dm …) liest der Code direkt, ohne Bildmodell: Textzeilen aus dem PDF, daraus Kopf, Positionen, Summe und MwSt-Tabelle, dann dieselben Schritte 2 bis 4 und 6 wie in Abschnitt 4. Die PDF wird statt eines Fotos gespeichert, das Bondetail zeigt ihren Text. Über Upload, Teilen und Eingangsordner. Hinweis „eBon liest receipt-dash noch nicht“ entfällt | 007 bis 010 |
+| B5 | Suche und Belegarchiv | Suchfeld in „Bons“: findet Bons über Positionstext, Artikel, Marke, Kette und Filiale („Bohrmaschine“, „Dehner“). Am Bon ein Feld „Garantie bis“ mit Schnellwahl 2 Jahre ab Kaufdatum; unter „Mehr“ eine Liste der Garantien, die bald ablaufen | 011, 012 |
+| B6 | Angebote und versteckte Preiserhöhungen | **Angebot:** ein bestätigter Kauf mit direktem Rabatt, oder dessen Preis je Stück (bei Gewichtsware je kg oder l) mindestens 15 % unter dem Median desselben Artikels in derselben Kette in den 6 Monaten davor liegt (ab 3 Käufen). Die Zusammenfassung nennt Anzahl und Ersparnis. **Versteckte Preiserhöhung:** gleiche Kette, Marke und Vergleichsprodukt, die neue Packung ist kleiner, der Preis je Packung aber höchstens 5 % niedriger. „Preise & Inflation“ listet sie mit der Änderung des Grundpreises | 013, 014 |
+
+**C. Später** (nicht in v2): Budgets je Kategorie mit Hinweis im Monatsblick; Abgleich mit Kontoumsätzen (CSV-Import), der
+Kartenzahlungen ohne Bon findet, und Einkäufe ohne Bon von Hand nachtragen; persönliche Inflation neben der amtlichen
+(Verbraucherpreisindex als Datei eingelesen).
