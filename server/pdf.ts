@@ -391,7 +391,7 @@ function zeilenBilden(zeichen: Zeichen[], schriften: Map<string, Schrift>): stri
         y += (zahlen[1] ?? 0) * skalaY;
         mx = x;
         my = y;
-        if (z.wert === "TD" && zahlen[1] != null) lauf = zahlen[1];
+        if (z.wert === "TD" && zahlen[1] != null) lauf = -zahlen[1]; // TD setzt den Zeilenabstand auf -ty
         break;
       }
       case "Tm": {

@@ -80,6 +80,13 @@ describe("eBon-Textzeilen aus PDFs", () => {
     expect(pdfZeilen(pdfBauen([{ inhalt }]))).toEqual([["Zeile eins", "Zeile zwei"]]);
   });
 
+  it("TD setzt den Zeilenabstand auf -ty, T* springt nach unten", () => {
+    const pdf = pdfBauen([{ inhalt: "BT /F1 9 Tf 20 700 Td (Eins) Tj 0 -12 TD (Zwei) Tj T* (Drei) Tj ET" }]);
+    expect(pdfZeilen(pdf)).toEqual([["Eins", "Zwei", "Drei"]]);
+    const pdf2 = pdfBauen([{ inhalt: "BT /F1 9 Tf 12 TL 20 700 Td (Eins) Tj T* (Zwei) Tj (Drei) ' ET" }]);
+    expect(pdfZeilen(pdf2)).toEqual([["Eins", "Zwei", "Drei"]]);
+  });
+
   it("rechnet TJ-Abstände zu Leerzeichen", () => {
     const pdf = pdfBauen([{ inhalt: "BT /F1 9 Tf 20 700 Td [(SUM) -50 (ME) -800 (12,34)] TJ ET" }]);
     expect(pdfZeilen(pdf)).toEqual([["SUMME 12,34"]]);

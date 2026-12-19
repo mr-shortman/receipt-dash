@@ -1,6 +1,6 @@
 # 007 eBons: Textzeilen aus einem PDF lesen
 
-Status: Nacharbeit
+Status: zur Prüfung
 Hängt ab von: –
 
 ## Ziel
@@ -97,6 +97,13 @@ einfache Schriften jetzt als WinAnsi über `TextDecoder("windows-1252")`. `test/
 `1 0 0 1 … Tm` statt `0.01 …`, dazu die Fälle `[(SUMME) -300 (12,34)]`, `9 0 0 9 … Tm` mit skaliertem `Td` und
 `(\200)` → „€“. `pnpm typecheck` grün, `pnpm test` grün (88 Tests).
 
+**Nacharbeit 2**
+
+Der Befund aus Runde 2 ist behoben. `server/pdf.ts`: `zeilenBilden`, Fall `TD`, setzt den Zeilenabstand jetzt auf
+`-zahlen[1]` (PDF-Spezifikation), damit ein folgendes `T*`, `'` oder `"` nach unten springt. `test/pdf.test.ts`: neuer Test
+„TD setzt den Zeilenabstand auf -ty, T* springt nach unten" mit dem `TD`-Fall und dem `TL`-Fall aus dem Befund.
+`pnpm typecheck` grün, `pnpm test` grün (89 Tests).
+
 ## Prüfung
 
 ### Runde 1 (Claude, 2026-12-19)
@@ -107,4 +114,4 @@ Prüfbefehle: typecheck grün, test 75 bestanden. Die Abnahmekriterien 1 bis 9 s
 
 ### Runde 2 (Claude, 2026-12-19)
 Prüfbefehle: typecheck grün, test 88 bestanden. Die drei Befunde aus Runde 1 sind behoben und durch Tests belegt. Ein neuer Fehler:
-- [ ] `server/pdf.ts:394` `zeilenBilden`, Fall `TD`: Laut PDF-Spezifikation setzt `tx ty TD` den Zeilenabstand auf `-ty`. Heute steht dort `lauf = zahlen[1]`, also das falsche Vorzeichen, und ein folgendes `T*`, `'` oder `"` springt nach oben statt nach unten. `BT /F1 9 Tf 20 700 Td (Eins) Tj 0 -12 TD (Zwei) Tj T* (Drei) Tj ET` liefert heute `[["EinsDrei", "Zwei"]]`. Erwartet: `[["Eins", "Zwei", "Drei"]]`. Behebung: `lauf = -zahlen[1]`. Diesen Fall als Test in `test/pdf.test.ts` aufnehmen, dazu einen mit `TL`: `BT /F1 9 Tf 12 TL 20 700 Td (Eins) Tj T* (Zwei) Tj (Drei) ' ET` → `[["Eins", "Zwei", "Drei"]]`.
+- [x] `server/pdf.ts:394` `zeilenBilden`, Fall `TD`: Laut PDF-Spezifikation setzt `tx ty TD` den Zeilenabstand auf `-ty`. Heute steht dort `lauf = zahlen[1]`, also das falsche Vorzeichen, und ein folgendes `T*`, `'` oder `"` springt nach oben statt nach unten. `BT /F1 9 Tf 20 700 Td (Eins) Tj 0 -12 TD (Zwei) Tj T* (Drei) Tj ET` liefert heute `[["EinsDrei", "Zwei"]]`. Erwartet: `[["Eins", "Zwei", "Drei"]]`. Behebung: `lauf = -zahlen[1]`. Diesen Fall als Test in `test/pdf.test.ts` aufnehmen, dazu einen mit `TL`: `BT /F1 9 Tf 12 TL 20 700 Td (Eins) Tj T* (Zwei) Tj (Drei) ' ET` → `[["Eins", "Zwei", "Drei"]]`. — behoben: `TD` setzt `lauf = -zahlen[1]`; beide Fälle als Test „TD setzt den Zeilenabstand auf -ty, T* springt nach unten" aufgenommen.
