@@ -7,7 +7,7 @@
 // also 2025-12 bis 2026-12): der älteste Monat dient als Basis für die Jahresinflation.
 // Jeder Bon läuft durch die echten Funktionen (umrechnen, steuerErgaenzen, pruefen, ergebnisSpeichern);
 // die Zufallszahlen kommen aus einem gesielten Generator, derselbe Seed ergibt dieselben Daten.
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { Datenbank, jetzt, STANDARD_KATEGORIEN } from "../server/db.ts";
@@ -32,7 +32,15 @@ const { values } = parseArgs({
 
 const datenOrdner = resolve(values.daten!);
 const datei = resolve(datenOrdner, "receipt-dash.sqlite");
-if (values.neu && existsSync(datenOrdner)) rmSync(datenOrdner, { recursive: true, force: true });
+// --neu löscht nur Ordner, die dieser Generator angelegt hat: ein vertipptes --daten darf nie echte Daten treffen
+const marke = resolve(datenOrdner, ".demo-daten");
+if (values.neu && existsSync(datenOrdner)) {
+  if (!existsSync(marke) && readdirSync(datenOrdner).length > 0) {
+    console.error(`${datenOrdner} wurde nicht von diesem Generator angelegt (${marke} fehlt). --neu löscht ihn nicht.`);
+    process.exit(1);
+  }
+  rmSync(datenOrdner, { recursive: true, force: true });
+}
 if (existsSync(datei)) {
   console.error(`${datei} existiert bereits. Zum Neuanlegen mit --neu starten (löscht den ganzen Ordner).`);
   process.exit(1);
@@ -117,7 +125,7 @@ const PRODUKTE: Produkt[] = [
   { vp: "Sahne", kategorie: "Milchprodukte & Eier", einheit: "l", mwst: "A", basis: 350, steigung: 0.05, texte: { rewe: "JA! SAHNE 500ML", aldi: "MILSANI SAHNE 500ML", edeka: "EDEKA SAHNE 500ML" } },
   // Fleisch, Wurst, Käse
   { vp: "Rinderhack", kategorie: "Fleisch & Wurst", einheit: "kg", mwst: "A", basis: 900, steigung: 0.04, stapel: true, texte: { rewe: "JA! RINDERHACK 500G", aldi: "MILSANI RINDERHACK 500G", edeka: "EDEKA RINDERHACK 500G" } },
-  { vp: "Hähnchenbrust", kategorie: "Fleisch & Wurst", einheit: "kg", mwst: "A", basis: 1250, steigung: 0.04, texte: { rewe: "JA! HAHNCHENBRUST 400G", aldi: "MILSANI HAHNCHENBRUST 400G", edeka: "EDEKA HAHNCHENBRUST 400G" } },
+  { vp: "Hähnchenbrust", kategorie: "Fleisch & Wurst", einheit: "kg", mwst: "A", basis: 1250, steigung: 0.04, texte: { rewe: "JA! HAEHNCHENBRUST 400G", aldi: "MILSANI HAEHNCHENBRUST 400G", edeka: "EDEKA HAEHNCHENBRUST 400G" } },
   { vp: "Schinken", kategorie: "Fleisch & Wurst", einheit: "kg", mwst: "A", basis: 1000, steigung: 0.03, texte: { rewe: "JA! SCHINKEN 200G", aldi: "MILSANI SCHINKEN 200G", edeka: "EDEKA SCHINKEN 200G" } },
   { vp: "Gouda", kategorie: "Käse", einheit: "kg", mwst: "A", basis: 1200, steigung: 0.03, texte: { rewe: "JA! GOUDA 200G", aldi: "MILSANI GOUDA 200G", edeka: "EDEKA GOUDA 200G" } },
   { vp: "Emmentaler", kategorie: "Käse", einheit: "kg", mwst: "A", basis: 1400, steigung: 0.03, texte: { rewe: "JA! EMMENTALER 200G", aldi: "MILSANI EMMENTALER 200G", edeka: "EDEKA EMMENTALER 200G" } },
@@ -143,7 +151,7 @@ const PRODUKTE: Produkt[] = [
   // Tiefkühl und Fisch
   { vp: "Frostpizza", kategorie: "Tiefkühl", einheit: "stk", mwst: "A", basis: 250, steigung: 0.04, texte: { rewe: "JA! FROSTPIZZA", aldi: "ALDI FROSTPIZZA", edeka: "EDEKA FROSTPIZZA" } },
   { vp: "Pommes", kategorie: "Tiefkühl", einheit: "kg", mwst: "A", basis: 240, steigung: 0.04, texte: { rewe: "JA! POMMES 750G", aldi: "ALDI POMMES 750G", edeka: "EDEKA POMMES 750G" } },
-  { vp: "Fischstäbchen", kategorie: "Fisch", einheit: "kg", mwst: "A", basis: 830, steigung: 0.04, texte: { rewe: "JA! FISCHSTAEBSCHEN 300G", aldi: "MILSANI FISCHSTAEBSCHEN 300G", edeka: "EDEKA FISCHSTAEBSCHEN 300G" } },
+  { vp: "Fischstäbchen", kategorie: "Fisch", einheit: "kg", mwst: "A", basis: 830, steigung: 0.04, texte: { rewe: "JA! FISCHSTAEBCHEN 300G", aldi: "MILSANI FISCHSTAEBCHEN 300G", edeka: "EDEKA FISCHSTAEBCHEN 300G" } },
   // Getränke (19 % MwSt, abgabepflichtige Packungen mit Pfand)
   { vp: "Cola", kategorie: "Getränke", einheit: "l", mwst: "B", basis: 100, steigung: 0.05, pfand: 25, texte: { rewe: "JA! COLA 2L", aldi: "ALDI COLA 2L", edeka: "EDEKA COLA 2L" } },
   { vp: "Weizenbier", kategorie: "Alkohol", einheit: "l", mwst: "B", basis: 240, steigung: 0.04, pfand: 25, texte: { rewe: "JA! WEIZENBIER 0,5L", aldi: "ALDI WEIZENBIER 0,5L", edeka: "EDEKA WEIZENBIER 0,5L" } },
@@ -174,7 +182,7 @@ const PRODUKTE: Produkt[] = [
   { vp: null, kategorie: "Brot & Backwaren", einheit: "stk", mwst: "A", basis: 159, steigung: 0.03, texte: { baeckerei: "BREZEL 4ST" } },
   { vp: null, kategorie: "Brot & Backwaren", einheit: "stk", mwst: "A", basis: 99, steigung: 0.03, texte: { baeckerei: "SCHNECKE 2ST" } },
   { vp: null, kategorie: "Brot & Backwaren", einheit: "stk", mwst: "A", basis: 179, steigung: 0.03, texte: { baeckerei: "SEMMEL 6ST" } },
-  { vp: null, kategorie: "Brot & Backwaren", einheit: "stk", mwst: "A", basis: 149, steigung: 0.03, texte: { baeckerei: "BROSCHURE 500G" } },
+  { vp: null, kategorie: "Brot & Backwaren", einheit: "stk", mwst: "A", basis: 149, steigung: 0.03, texte: { baeckerei: "BRIOCHE 500G" } },
 ];
 
 // Kleiner monatlicher Schwankungsfaktor (±0,5 %), damit die Preise „kleine Sprünge“ machen.
@@ -322,6 +330,7 @@ for (let i = 0; i <= monate; i++) {
 }
 
 mkdirSync(resolve(datenOrdner, "bons"), { recursive: true });
+writeFileSync(marke, "Von eval/demo-daten.ts angelegt. pnpm demo darf diesen Ordner löschen.\n");
 const db = new Datenbank(datei);
 const bons = new Bons(db, resolve(datenOrdner, "bons"));
 

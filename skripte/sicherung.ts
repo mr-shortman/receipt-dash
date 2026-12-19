@@ -2,14 +2,23 @@
 import { parseArgs } from "node:util";
 import { sichern } from "../server/sicherung.ts";
 
-const { values } = parseArgs({
-  options: {
-    ziel: { type: "string" },
-    // Standard wie in server/konfig.ts: Umgebungsvariable DATEN oder "daten"
-    daten: { type: "string", default: process.env.DATEN ?? "daten" },
-    behalten: { type: "string" },
-  },
-});
+function argumente() {
+  try {
+    return parseArgs({
+      options: {
+        ziel: { type: "string" },
+        // Standard wie in server/konfig.ts: Umgebungsvariable DATEN oder "daten"
+        daten: { type: "string", default: process.env.DATEN ?? "daten" },
+        behalten: { type: "string" },
+      },
+    });
+  } catch (fehler) {
+    // Etwa --ziel ohne Wert: eine Zeile statt Stacktrace
+    console.error(`${(fehler as Error).message}\nAufruf: pnpm sicherung --ziel <Ordner> [--daten <Ordner>] [--behalten <Anzahl>]`);
+    process.exit(1);
+  }
+}
+const { values } = argumente();
 
 if (!values.ziel) {
   console.error("Fehlt --ziel <Ordner>: in welchen Ordner sollen die Sicherungen?");
