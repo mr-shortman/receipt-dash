@@ -79,6 +79,7 @@ export function Bondetail({ id }: { id: number }) {
   const [bearbeiten, setBearbeiten] = useState<number | "neu" | null>(null);
   const [ziel, setZiel] = useState<ZuordnungsZiel | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
+  const [erfolg, setErfolg] = useState<string | null>(null);
   const [verbinden, setVerbinden] = useState(false);
   const fotoInput = useRef<HTMLInputElement>(null);
 
@@ -129,6 +130,7 @@ export function Bondetail({ id }: { id: number }) {
       </div>
 
       {meldung && <div className="meldung kritisch">{meldung}</div>}
+      {erfolg && <div className="meldung gut">{erfolg}</div>}
       {b.hinweise.map((h) => (
         <Hinweis key={h.id} h={h} bonId={b.id} fertig={() => void laden()} />
       ))}
@@ -314,6 +316,21 @@ export function Bondetail({ id }: { id: number }) {
               >
                 Vom Modell neu lesen
               </button>
+              {b.status === "fertig" && (
+                <button
+                  className="knopf klein"
+                  onClick={() => {
+                    setErfolg(null);
+                    void aktion(async () => {
+                      const r = await api<{ name: string }>(`/bons/${id}/goldset`, { daten: {} });
+                      setErfolg(`Im Goldset: ${r.name}`);
+                    });
+                  }}
+                  title="Soll-Datei und Fotos des geprüften Bons in den Goldset-Ordner schreiben, messbar mit pnpm eval --ordner"
+                >
+                  <Icon name="ok" /> Ins Goldset
+                </button>
+              )}
               <LoeschenKnopf bonId={b.id} />
             </div>
             <details style={{ marginTop: 14 }}>

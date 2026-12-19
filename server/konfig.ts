@@ -1,5 +1,5 @@
 // Einstellungen aus der Umgebung. Alles hat einen Standard, damit `pnpm dev` ohne .env läuft.
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 const daten = resolve(process.env.DATEN ?? "daten");
 
@@ -18,4 +18,6 @@ export const konfig = {
   host: process.env.HOST ?? "0.0.0.0",
   /** Bons in „aufnahme“ gehen nach dieser Zeit ohne neues Foto in die Warteschlange (ms) */
   aufnahmeTimeout: Number(process.env.AUFNAHME_TIMEOUT ?? 120_000),
+  /** Goldset-Ordner: „Ins Goldset“ legt hier Soll-Dateien und Fotos an, `pnpm eval --ordner` liest ihn. */
+  goldset: resolve(process.env.GOLDSET ?? join(daten, "goldset")),
 };

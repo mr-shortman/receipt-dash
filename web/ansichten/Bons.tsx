@@ -46,7 +46,8 @@ export function Bons({ status }: { status: Status | null }) {
   const { daten, fehler } = useDaten<{ bons: BonZeile[] }>(`/bons${abfrage ? `?${abfrage}` : ""}`, { intervall: aktiv ? 3000 : 20000 });
   const kategorien = useDaten<Array<{ id: number; name: string }>>(suche.get("kategorie") ? "/kategorien" : null);
 
-  const filter = [...suche.entries()].filter(([k]) => k !== "von" && k !== "bis" && k !== "monat");
+  const fehlerMeldung = suche.get("fehler");
+  const filter = [...suche.entries()].filter(([k]) => k !== "von" && k !== "bis" && k !== "monat" && k !== "fehler");
   const zeitraum = suche.get("von") && suche.get("bis") ? `${datumDe(suche.get("von"))} bis ${datumDe(new Date(Date.parse(suche.get("bis")!) - 86400000).toISOString())}` : null;
   const wert = (k: string, v: string) =>
     k === "kategorie" ? (v === "0" ? "noch nicht zugeordnet" : (kategorien.daten?.find((x) => String(x.id) === v)?.name ?? v)) : k === "satz" ? `${v} %` : ["offen", "bonrabatt", "pfand", "unbestaetigt"].includes(k) ? "" : v;
@@ -60,6 +61,15 @@ export function Bons({ status }: { status: Status | null }) {
           <Icon name="kamera" /> Bon fotografieren
         </Link>
       </div>
+      {fehlerMeldung && (
+        <div className="meldung kritisch" style={{ alignItems: "center" }}>
+          <Icon name="warnung" />
+          <div className="wachsen">{fehlerMeldung}</div>
+          <button className="knopf klein" onClick={() => setzen({ fehler: null })}>
+            Ausblenden
+          </button>
+        </div>
+      )}
       {(filter.length > 0 || zeitraum) && (
         <div className="meldung" style={{ alignItems: "center" }}>
           <Icon name="info" />

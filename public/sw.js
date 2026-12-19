@@ -1,6 +1,6 @@
 // Service Worker: macht die App installierbar und hält die Oberfläche für schlechtes WLAN vor.
 // Daten (/api/) werden nie zwischengespeichert: alles bleibt aktuell und auf dem Server.
-const CACHE = "receipt-dash-v2";
+const CACHE = "receipt-dash-v3";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icon.svg"])).then(() => self.skipWaiting()));

@@ -6,6 +6,7 @@ import { bonAusschnitt, vorschau, zeilenausschnitt } from "./bilder.ts";
 import type { Bons, FotoZeile } from "./bons.ts";
 import { jetzt, type Datenbank } from "./db.ts";
 import type { FotoRoh } from "./erkennung/ablauf.ts";
+import { goldsetSchreiben, PruefungNichtBestanden } from "./goldset.ts";
 import { betragZuCent, packungAusText } from "./erkennung/umrechnen.ts";
 import { MARKTARTEN } from "./maerkte.ts";
 import type { Ordnerueberwachung } from "./ordner.ts";
@@ -18,6 +19,8 @@ export interface Dienste {
   bons: Bons;
   warteschlange: Warteschlange;
   ordner: Ordnerueberwachung | null;
+  /** Goldset-Ordner für „Ins Goldset“. Ohne ihn ist der Endpunkt 404. */
+  goldsetOrdner?: string;
 }
 
 class Fehler extends Error {
@@ -32,6 +35,13 @@ function zahlOder(s: string | undefined): number | undefined {
   if (s == null || s === "") return undefined;
   const n = Number(s);
   return Number.isFinite(n) ? n : undefined;
+}
+
+/** Was beim Aufnehmen einer Datei je Bild zurückkommt. */
+export interface UploadErgebnis {
+  bonId: number;
+  fotoId: number;
+  duplikatVon: number | null;
 }
 
 /** Filter aus der Adresszeile: ?von=2026-12-01&bis=2027-01-01&kette=Rewe&ohne=Tankstelle,Baumarkt&kategorie=3 */
@@ -57,7 +67,7 @@ export function filterAus(q: Record<string, string | undefined>): Filter & { von
   };
 }
 
-export function api({ db, bons, warteschlange, ordner }: Dienste) {
+export function api({ db, bons, warteschlange, ordner, goldsetOrdner }: Dienste) {
   const app = new Hono().basePath("/api");
 
   app.onError((e, c) => {
@@ -87,14 +97,8 @@ export function api({ db, bons, warteschlange, ordner }: Dienste) {
   });
 
   // ---------- Bons erfassen ----------
-  app.post("/bons/fotos", async (c) => {
-    const form = await c.req.formData();
-    const dateien = form.getAll("datei").filter((d): d is File => typeof d !== "string");
-    if (!dateien.length) throw new Fehler(400, "Kein Bild übertragen");
-    let bonId = zahlOder(form.get("bonId")?.toString());
-    const offen = form.get("offen") === "1";
-    const einBon = form.get("einBon") === "1";
-    // Ein PDF (Scan) bringt je Seite ein Bild mit; jede Seite zählt wie eine eigene Datei
+  /** Dateien aufnehmen: Ein PDF (Scan) bringt je Seite ein Bild mit; jede Seite zählt wie eine eigene Datei. Mit einBon gehen alle Bilder in einen Bon. */
+  async function dateienAufnehmen(dateien: File[], optionen: { bonId?: number; offen: boolean; einBon: boolean }): Promise<UploadErgebnis[]> {
     const bilder: Array<{ daten: Buffer; name: string }> = [];
     for (const d of dateien) {
       const daten = Buffer.from(await d.arrayBuffer());
@@ -106,14 +110,40 @@ export function api({ db, bons, warteschlange, ordner }: Dienste) {
       if (!seiten.length) throw new Fehler(400, `${d.name}: PDF ohne gescanntes Bild. Digitale Bons (eBons) liest receipt-dash noch nicht.`);
       seiten.forEach((s, i) => bilder.push({ daten: s, name: seiten.length > 1 ? `${d.name} (Seite ${i + 1})` : d.name }));
     }
-    const ergebnisse = [];
+    let bonId = optionen.bonId;
+    const ergebnisse: UploadErgebnis[] = [];
     for (const [i, b] of bilder.entries()) {
-      const r = await bons.fotoAufnehmen(b.daten, { bonId, quelle: "upload", dateiname: b.name, offen: offen || (einBon && i < bilder.length - 1) });
+      const r = await bons.fotoAufnehmen(b.daten, { bonId, quelle: "upload", dateiname: b.name, offen: optionen.offen || (optionen.einBon && i < bilder.length - 1) });
       ergebnisse.push(r);
-      if (einBon) bonId = r.bonId;
+      if (optionen.einBon) bonId = r.bonId;
     }
-    if (einBon && bonId) bons.abschliessen(bonId);
-    return c.json(ergebnisse);
+    if (optionen.einBon && bonId) bons.abschliessen(bonId);
+    return ergebnisse;
+  }
+
+  app.post("/bons/fotos", async (c) => {
+    const form = await c.req.formData();
+    const dateien = form.getAll("datei").filter((d): d is File => typeof d !== "string");
+    if (!dateien.length) throw new Fehler(400, "Kein Bild übertragen");
+    const bonId = zahlOder(form.get("bonId")?.toString());
+    const offen = form.get("offen") === "1";
+    const einBon = form.get("einBon") === "1";
+    return c.json(await dateienAufnehmen(dateien, { bonId, offen, einBon }));
+  });
+
+  // Web Share Target (SPEC.md Abschnitt 16, A3): Der Browser schickt das Formular direkt an den Server, der Service Worker tut nichts.
+  // Android schickt Dateien teils mit leerem oder falschem MIME-Typ: erkannt wird am Inhalt, nicht am Typ. Je Datei ein eigener Bon.
+  app.post("/teilen", async (c) => {
+    const form = await c.req.formData();
+    const dateien = form.getAll("datei").filter((d): d is File => typeof d !== "string");
+    if (!dateien.length) return c.redirect("/erfassen", 303);
+    try {
+      await dateienAufnehmen(dateien, { offen: false, einBon: false });
+      return c.redirect("/bons", 303);
+    } catch (e) {
+      if (!(e instanceof Fehler)) console.error(e);
+      return c.redirect(`/bons?fehler=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`, 303);
+    }
   });
 
   app.post("/bons/:id/abschliessen", (c) => {
@@ -214,6 +244,19 @@ export function api({ db, bons, warteschlange, ordner }: Dienste) {
     const b = await c.req.json<{ modell?: boolean }>().catch(() => ({ modell: false }));
     bons.neuLesen(id(c.req.param("id")), !!b.modell);
     return c.json({ ok: true });
+  });
+
+  /** Geprüften Bon als Goldset-Fall ablegen: name.soll.json und Fotos für `pnpm eval --ordner`. */
+  app.post("/bons/:id/goldset", (c) => {
+    if (!goldsetOrdner) throw new Fehler(404, "Goldset-Ordner ist nicht gesetzt");
+    const bonId = id(c.req.param("id"));
+    if (!db.eine<{ id: number }>("SELECT id FROM bon WHERE id = ?", bonId)) throw new Fehler(404, "Bon nicht gefunden");
+    try {
+      return c.json(goldsetSchreiben(db, bons, bonId, goldsetOrdner));
+    } catch (e) {
+      if (e instanceof PruefungNichtBestanden) throw new Fehler(409, e.message);
+      throw e;
+    }
   });
 
   app.delete("/bons/:id", (c) => {
