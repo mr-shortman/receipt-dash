@@ -128,6 +128,41 @@ describe("HTTP-API", () => {
     expect(statusVon(zweite!.bonId)).toBe("warteschlange");
   });
 
+  it("Teilen: jedes geteilte Bild wird ein eigener Bon, Weiterleitung auf /bons", async () => {
+    const form = new FormData();
+    form.append("datei", bild("edeka-2026-12-17.jpg"));
+    form.append("datei", bild("edeka-2026-12-18.jpg"));
+    const r = await app.request("/api/teilen", { method: "POST", body: form });
+    expect(r.status).toBe(303);
+    expect(r.headers.get("Location")).toBe("/bons");
+    expect(db.wert<number>("SELECT COUNT(*) FROM bon")).toBe(2);
+    expect(db.wert<number>("SELECT COUNT(*) FROM bon WHERE status = 'warteschlange'")).toBe(2);
+  });
+
+  it("Teilen: Datei ohne MIME-Typ wird am Inhalt erkannt", async () => {
+    const daten = readFileSync(new URL("../vlm/testdaten/edeka-2026-12-17.jpg", import.meta.url));
+    const form = new FormData();
+    form.append("datei", new File([daten], "geteiltes-bild", { type: "" }));
+    const r = await app.request("/api/teilen", { method: "POST", body: form });
+    expect(r.status).toBe(303);
+    expect(r.headers.get("Location")).toBe("/bons");
+    expect(db.wert<number>("SELECT COUNT(*) FROM bon_foto")).toBe(1);
+  });
+
+  it("Teilen: PDF ohne Seitenbild geht mit Fehlermeldung zurück zur Bonsliste", async () => {
+    const form = new FormData();
+    form.append("datei", new File(["%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n%%EOF\n"], "ebon.pdf", { type: "application/pdf" }));
+    const r = await app.request("/api/teilen", { method: "POST", body: form });
+    expect(r.status).toBe(303);
+    expect(r.headers.get("Location")).toBe(`/bons?fehler=${encodeURIComponent("ebon.pdf: PDF ohne gescanntes Bild. Digitale Bons (eBons) liest receipt-dash noch nicht.")}`);
+  });
+
+  it("Teilen: ohne Datei geht es zurück zum Erfassen", async () => {
+    const r = await app.request("/api/teilen", { method: "POST", body: new FormData() });
+    expect(r.status).toBe(303);
+    expect(r.headers.get("Location")).toBe("/erfassen");
+  });
+
   it("Zwei Fotos in einem Bon: trennen und wieder verbinden", async () => {
     const ergebnisse = await hochladen([bild("edeka-2026-12-17.jpg"), bild("edeka-2026-12-18.jpg")], { einBon: "1" });
     expect(ergebnisse).toHaveLength(2);
