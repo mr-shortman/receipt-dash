@@ -183,9 +183,9 @@ export function api({ db, bons, warteschlange, ordner, goldsetOrdner }: Dienste)
     if (idFilter) bedingungen.push(`b.id IN (${idFilter.length ? idFilter.join(",") : "0"})`);
     if (q.pfand === "1") bedingungen.push("EXISTS (SELECT 1 FROM position p WHERE p.bon_id = b.id AND p.art IN ('pfand', 'pfandrueckgabe'))");
     // Suche über alle Zeiten (SPEC.md Abschnitt 16, B5): Positionstext, zugeordneter Artikel, Marke, Kette und Filiale.
-    // `klein` schreibt deutsch Kleinbuchstaben, LIKE ignoriert das nur bei ASCII; `%` und `_` im Suchbegriff werden maskiert.
+    // `klein` schreibt deutsch Kleinbuchstaben, LIKE ignoriert das nur bei ASCII; `%`, `_` und BACKSLASH im Suchbegriff werden maskiert.
     const qtext = (q.q ?? "").trim();
-    const muster = qtext.length >= 2 ? `%${qtext.toLocaleLowerCase("de-DE").replace(/[%_]/g, "\\$&")}%` : null;
+    const muster = qtext.length >= 2 ? `%${qtext.toLocaleLowerCase("de-DE").replace(/[\\%_]/g, "\\$&")}%` : null;
     let trefferSpalte = "";
     let trefferWerte: string[] = [];
     if (muster) {

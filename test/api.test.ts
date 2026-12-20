@@ -312,9 +312,17 @@ describe("Bonsuche", () => {
     expect(liste.map((b) => b.id)).toEqual([rabatt]);
   });
 
+  it("Maskiert auch den Backslash: „a\\b“ findet „A\\B“", async () => {
+    const bonId = fertigerBon([{ text: "A\\B", preis: "1,09", mwst: "A", art: "artikel" }]);
+    const liste = await suche("q=a%5Cb");
+    expect(liste.map((b) => b.id)).toEqual([bonId]);
+  });
+
   it("Ignoriert eine Suche mit weniger als zwei Zeichen", async () => {
     fertigerBon([{ text: "KÄSE GOUDA", preis: "3,49", mwst: "A", art: "artikel" }]);
+    fertigerBon([{ text: "MILCH", preis: "1,09", mwst: "A", art: "artikel" }], { markt: "ALDI SÜD", datum: "04.12.26" });
     const ohne = (await (await app.request("/api/bons")).json()) as { bons: Array<{ id: number }> };
+    expect(ohne.bons).toHaveLength(2);
     const mit = (await (await app.request("/api/bons?q=k")).json()) as { bons: Array<{ id: number }> };
     expect(mit.bons.map((b) => b.id)).toEqual(ohne.bons.map((b) => b.id));
   });

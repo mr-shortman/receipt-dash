@@ -1,6 +1,6 @@
 # 011 Suche über alle Bons
 
-Status: Nacharbeit
+Status: zur Prüfung
 Hängt ab von: –
 
 ## Ziel
@@ -90,10 +90,29 @@ Anmerkungen für die Prüfung:
   nach `art`.
 - `GET /api/suche` (Artikelsuche für Zuordnungen) ist unverändert.
 
+### Nacharbeit 1
+
+Beide Befunde aus Runde 1 behoben.
+
+#### Geänderte Dateien
+
+- `server/api.ts`: Der Suchbegriff maskiert jetzt auch den Backslash (`.replace(/[\\%_]/g, "\\$&")`), damit ein
+  Suchbegriff mit BACKSLASH (zum Beispiel „a\b“) als Literal gefunden wird statt als Escape-Zeichen aufgezehrt zu werden.
+- `test/api.test.ts`: Test „Ignoriert eine Suche mit weniger als zwei Zeichen“ legt jetzt einen zweiten Bon an
+  („MILCH“, Markt „ALDI SÜD“; die Kette „Aldi Süd“ und die Filiale „Hauptstr. 1, Musterstadt“ dieses Bons enthalten
+  kein „k“, vorher geprüft) und prüft `expect(ohne.bons).toHaveLength(2)`. Gegenprobe mit `>= 1` in `server/api.ts`
+  macht den Test rot. Neuer Test „Maskiert auch den Backslash: „a\b“ findet „A\B““: Bon mit Position „A\B“,
+  `?q=a%5Cb` findet ihn; ohne die BACKSLASH-Maskierung wird der Test rot (Gegenprobe gemacht).
+
+#### Prüfbefehle
+
+- `pnpm typecheck`: grün.
+- `pnpm test`: 108 bestanden (9 Dateien).
+
 ## Prüfung
 
 ### Runde 1 (Claude, 2026-12-19)
 Prüfbefehle: typecheck grün, test 107 bestanden
-- [ ] `test/api.test.ts` Test „Ignoriert eine Suche mit weniger als zwei Zeichen“: prüft nichts. Der einzige Bon enthält „KÄSE“, `q=k` würde ihn auch ohne Mindestlänge finden. Gegenprobe: mit `qtext.length >= 1` in `server/api.ts` bleibt der Test grün. Erwartet: einen zweiten Bon anlegen, der kein „k“ in Positionstext, Kette oder Filiale hat (z. B. `fertigerBon([{ text: "MILCH", preis: "1,09", mwst: "A", art: "artikel" }], { markt: "ALDI SÜD", datum: "04.12.26" })`; vorher prüfen, dass Kette und Filiale dieses Bons kein „k“ enthalten), dann `expect(ohne.bons).toHaveLength(2)` und die Listen gleich. Gegenprobe mit `>= 1` muss rot werden.
-- [ ] `server/api.ts` `GET /bons`, Maskierung des Suchbegriffs: Der Backslash selbst wird nicht maskiert, obwohl er das `ESCAPE`-Zeichen ist. „a\b“ findet „a\b“ nicht, „50\%“ sucht nach „50%“. Erwartet: `.replace(/[\\%_]/g, "\\$&")` (Backslash mit maskieren). Testfall: Bon mit Position „A\B“, `?q=a%5Cb` findet ihn.
+- [x] `test/api.test.ts` Test „Ignoriert eine Suche mit weniger als zwei Zeichen“: prüft nichts. Der einzige Bon enthält „KÄSE“, `q=k` würde ihn auch ohne Mindestlänge finden. Gegenprobe: mit `qtext.length >= 1` in `server/api.ts` bleibt der Test grün. Erwartet: einen zweiten Bon anlegen, der kein „k“ in Positionstext, Kette oder Filiale hat (z. B. `fertigerBon([{ text: "MILCH", preis: "1,09", mwst: "A", art: "artikel" }], { markt: "ALDI SÜD", datum: "04.12.26" })`; vorher prüfen, dass Kette und Filiale dieses Bons kein „k“ enthalten), dann `expect(ohne.bons).toHaveLength(2)` und die Listen gleich. Gegenprobe mit `>= 1` muss rot werden. — Behoben: zweiter Bon „MILCH“ bei „ALDI SÜD“ angelegt (Kette „Aldi Süd“ und Filiale enthalten kein „k“), `expect(ohne.bons).toHaveLength(2)` ergänzt; Gegenprobe mit `>= 1` wird rot.
+- [x] `server/api.ts` `GET /bons`, Maskierung des Suchbegriffs: Der Backslash selbst wird nicht maskiert, obwohl er das `ESCAPE`-Zeichen ist. „a\b“ findet „a\b“ nicht, „50\%“ sucht nach „50%“. Erwartet: `.replace(/[\\%_]/g, "\\$&")` (Backslash mit maskieren). Testfall: Bon mit Position „A\B“, `?q=a%5Cb` findet ihn. — Behoben: Maskierung mit `/[\\%_]/g`, BACKSLASH wird mitmaskiert; neuer Testfall: Position „A\B“, `?q=a%5Cb` findet ihn.
 
